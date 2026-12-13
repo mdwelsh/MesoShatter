@@ -1,0 +1,4 @@
+[submodule "libDaisy"]
+	path = libDaisy
+	url = https://github.com/daisyaudio/libDaisy.git
+	branch = master
