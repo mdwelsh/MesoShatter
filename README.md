@@ -1,5 +1,9 @@
 # MesoShatter
 
+<video src="Pendulate.mp4" controls width="1280">
+  <a href="Pendulate.mp4">Watch the Pendulate demo</a>
+</video>
+
 Synthesis and effects for the Daisy.Audio Seed3 Eurorack Dev Kit module.
 
 ## Building
