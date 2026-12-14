@@ -86,12 +86,27 @@ for R, and a sequencer's gate into Gate 1 to play notes on both outputs.
 The ported DSP lives in `src/dsp/` and retains MesoTyphoon's MIT license in
 `src/dsp/LICENSE.MesoTyphoon`.
 
-## Live OLED panel
+## OLED panel installation
 
-A 128x64 SH1106 I2C display shows a brief MesoShatter / Pendulate boot
-message, followed by a live graphical panel. Connect SCL to D11, SDA to D12,
-and a common ground; use 3.3 V power
-and I2C pull-ups to 3.3 V. The firmware checks addresses 0x3C and 0x3D at
+![OLED Panel Front](oled-front.jpg)
+
+![OLED Panel Wiring - Back](oled-back.jpg)
+
+The OLED panel is optional but makes it much easier to see what's happening live.
+I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OLED
+using the SH1106 driver should work.
+
+To install the OLED panel:
+1. Desolder SW2 and LED2 from the board. We are going to use these pins for the OLED I2C lines.
+2. Solder wires to the Seed3 pins on the back of the Eurorack Dev Kit board:
+  * Pin 38 -> OLED VCC
+  * Pin 40 -> OLED GND
+  * Pin 12 (D11) -> OLED SCL
+  * Pin 13 (D12) -> OLED SDA
+3. You can mount the board physically to the front of the Dev Kit using [adhesive standoffs like these](https://www.amazon.com/dp/B0D4D56G5D).
+
+The OLED display shows a brief MesoShatter / Pendulate boot
+message, followed by a live graphical panel. The firmware checks addresses 0x3C and 0x3D at
 400 kHz and skips the screen if neither responds.
 
 The panel refreshes at a target of 20 frames per second:
