@@ -12,7 +12,8 @@ endif
 # use DEBUG = 1 and OPT = -Og for debugging
 # or DEBUG = 0 and OPT = -O3 for performance
 DEBUG = 1
-OPT = -Og
+# Keep the oversampled stereo engine optimized even with debug symbols.
+OPT = -O3
 
 # (optional) Use bootloader
 # APP_TYPE=BOOT_SRAM

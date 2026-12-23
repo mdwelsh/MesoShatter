@@ -1,52 +1,115 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 
-namespace mesoshatter
-{
-// Four timbre controls per output. Inactive banks retain their base values;
-// live CV is applied to both banks separately by the audio callback.
-class ChannelSettings
-{
+namespace mesoshatter {
+
+enum Page { Voice, Tone, Mod };
+// First four entries retain the original Rack patch ordering. All stored values
+// are normalized, including selectors, so physical pickup works on every page.
+enum Control { Chaos, Shape, Fold, Animate, Interval, Gravity, Sub1, Sub2,
+               Symmetry, Mix, Cutoff, Resonance, EnvDepth, Tracking, Rate, Wave, Controls };
+enum Source { Cv3, Cv4, Lfo, Envelope, Key, Sources };
+enum Waveform { SineWave, Triangle, Pulse, Saw, Ramp, Waves };
+constexpr float ratios[] = {0.25f, 0.5f, 2.f/3.f, 1.f, 1.2f, 1.25f, 4.f/3.f, 1.5f, 2.f, 3.f, 4.f};
+constexpr Control destinations[] = {Shape, Fold, Cutoff, Chaos, Animate, Gravity,
+                                    Sub1, Sub2, Symmetry, Mix, Resonance};
+constexpr int Intervals = sizeof(ratios) / sizeof(*ratios);
+constexpr int Destinations = sizeof(destinations) / sizeof(*destinations);
+constexpr int Slots = 4;
+
+inline float Unit(float v) { return std::max(0.f, std::min(v, 1.f)); }
+inline int Choice(float v, int count) { return int(Unit(v) * (count - 1) + 0.5f); }
+inline float LfoHz(float v) { return 0.01f * std::exp2(v * 13.287712f); }
+
+struct Route {
+    float source, destination, depth; // 0.5 = zero depth
+};
+
+struct Patch {
+    float adsr[4] = {0.06f, 0.2f, 0.8f, 0.18f};
+    struct Channel {
+        float values[Controls] = {0, 0, 0, 0.5f, 0.3f, 0.5f, 0, 0,
+                                  0.5f, 1, 1, 0, 0, 0, 0.5f, 0};
+        Route routes[Slots] = {
+            {0, 0, 1}, {0.25f, 0.1f, 1}, {0.5f, 0.2f, 0.5f}, {0.75f, 0.3f, 0.5f}
+        };
+    } channels[2];
+    Patch() {
+        channels[1].values[Chaos] = 0.8f;
+        channels[1].values[Shape] = 0.7f;
+        channels[1].values[Fold] = 0.25f;
+    }
+};
+
+class ChannelSettings {
   public:
-    void Update(const float knobs[4], bool toggle)
-    {
-        if(!initialized_)
-        {
-            for(int i = 0; i < 4; ++i)
-                values_[0][i] = previous_[i] = knobs[i];
-            initialized_ = true;
+    void Restore(const Patch& patch, unsigned selected) {
+        patch_ = patch;
+        selected_ = selected & 1;
+        restored_ = true;
+        initialized_ = false;
+    }
+
+    void Update(const float knobs[8], bool toggle, Page page) {
+        // On a secondary page start from known defaults, not arbitrary pot
+        // positions (the ADC may still be settling when audio starts).
+        if (!initialized_ && !restored_ && page == Voice) {
+            std::copy(knobs, knobs + 4, patch_.adsr);
+            std::copy(knobs + 4, knobs + 8, patch_.channels[0].values);
         }
-        if(toggle)
-        {
-            selected_ ^= 1;
-            for(int i = 0; i < 4; ++i)
-                acquired_[i] = false;
-        }
-        for(int i = 0; i < 4; ++i)
-        {
-            const float target = values_[selected_][i];
-            // Pick up near, or when crossing, the stored value. Merely
-            // switching banks never replaces a sound with the current knobs.
-            if(std::abs(knobs[i] - target) <= 0.015f
-               || (!toggle && (previous_[i] - target) * (knobs[i] - target) <= 0.f))
+        const bool change = !initialized_ || page != page_;
+        if (toggle) selected_ ^= 1;
+        page_ = page;
+        // Avoid repeatedly re-arming all route knobs at an ADC boundary.
+        int slot = Choice(knobs[4], Slots);
+        if (!change && page == Mod && std::abs(knobs[4] * (Slots - 1) - slot_) < 0.53f)
+            slot = slot_;
+        for (int i = 0; i < 8; ++i) {
+            bool reset = change || (toggle && (page != Voice || i >= 4));
+            if (page == Mod && i >= 5 && slot != slot_) reset = true;
+            if (reset) acquired_[i] = false;
+            if (page == Mod && i == 4) {
+                acquired_[i] = true; // absolute slot selector, not a stored sound value
+                continue;
+            }
+            float& target = Target(i, slot);
+            if (knobs[i] == target || (!reset && knobs[i] != previous_[i] &&
+                (std::abs(knobs[i] - target) <= 0.015f ||
+                 (previous_[i] - target) * (knobs[i] - target) <= 0.f)))
                 acquired_[i] = true;
-            if(acquired_[i])
-                values_[selected_][i] = knobs[i];
+            if (acquired_[i]) target = knobs[i];
             previous_[i] = knobs[i];
         }
+        slot_ = slot;
+        initialized_ = true;
     }
 
     unsigned Selected() const { return selected_; }
-    float Value(unsigned channel, unsigned control) const { return values_[channel][control]; }
-    bool Acquired(unsigned control) const { return acquired_[control]; }
+    int Slot() const { return slot_; }
+    bool Acquired(int i) const { return acquired_[i]; }
+    const Patch& State() const { return patch_; }
+    float Value(unsigned ch, int i) const { return patch_.channels[ch].values[i]; }
 
   private:
-    // Start R with a contrasting pendulum tone; L follows the knobs at boot.
-    float values_[2][4] = {{0.f, 0.f, 0.f, 0.5f}, {0.8f, 0.7f, 0.25f, 0.5f}};
-    float previous_[4] = {};
-    bool acquired_[4] = {true, true, true, true};
+    float& Target(int i, int slot) {
+        auto& ch = patch_.channels[selected_];
+        if (page_ == Voice) return i < 4 ? patch_.adsr[i] : ch.values[i - 4];
+        if (page_ == Tone) return ch.values[Interval + i];
+        if (i < 4) return ch.values[EnvDepth + i];
+        auto& route = ch.routes[slot];
+        if (i == 5) return route.source;
+        if (i == 6) return route.destination;
+        return route.depth;
+    }
+
+    Patch patch_;
     unsigned selected_ = 0;
-    bool initialized_ = false;
+    Page page_ = Voice;
+    int slot_ = 0;
+    float previous_[8] = {};
+    bool acquired_[8] = {};
+    bool initialized_ = false, restored_ = false;
 };
 } // namespace mesoshatter

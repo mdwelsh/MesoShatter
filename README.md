@@ -38,7 +38,7 @@ Use this command for future flashing, rather than ST-Link or `st-flash`.
 Put the module into DFU mode before running it. The command requires
 `dfu-util`.
 
-## Pendulate
+## Control pages
 
 The firmware runs two independent instances of MesoTyphoon's Chaotic Pendulum
 oscillator, one on each audio output, with separate timbre settings. Their
@@ -46,33 +46,63 @@ oscillator, one on each audio output, with separate timbre settings. Their
 32 kHz. Both outputs play simultaneously with independent pitch CVs and a
 shared gate. Animate detune can differ. Audio inputs are unused.
 
+Use SW3 to pick a page. The ADSR is shared; the remaining sound controls are
+independent for L and R. SW2 selects the channel on all three pages.
+
+| SW3 | Pots 1–4 | Pots 5–8 |
+| --- | --- | --- |
+| Voice (center) | Attack, decay, sustain, release | Chaos, shape, fold, animate |
+| Tone (up) | Interval, gravity, sub −1, sub −2 | Symmetry, wet mix, cutoff, resonance |
+| Mod (down) | LPG envelope, key tracking, LFO rate, wave | Slot, source, target, depth |
+
 | Control | Function |
 | --- | --- |
-| Pot 1–4 | Attack, decay, sustain, release, shared by L and R |
-| Pot 5 | Selected channel's Chaos Amount: sine to driven pendulum |
-| Pot 6 | Selected channel's Shape: pendulum drive and harmonic balance |
-| Pot 7 | Selected channel's Fold: wavefolding drive |
-| Pot 8 | Selected channel's Animate: pendulum detune, -100 to +100 cents, zero at noon |
 | CV 1 | Left pitch, nominal 1 V/oct; 0 V = C4, limited to C0–C8 |
 | CV 2 | Right pitch, nominal 1 V/oct; 0 V = C4, limited to C0–C8 |
-| CV 3–4 | Add bipolar modulation to both channels' Shape and Fold, respectively |
+| CV 3–4 | Assignable bipolar sources; initially Shape and Fold on both channels |
+| Gate 2 | Reset both LFO phases; repeated pulses synchronize them |
 | Gate 1 / SW1 | Hold the note gate; SW1 auditions at the current pitch |
 | SW2 | Toggle which channel's timbre settings the knobs edit: L or R |
 
-L is selected at boot and initially follows the timbre knobs. R starts with a
+L is selected at boot and follows the pots if SW3 starts on Voice. On other
+pages L starts with a clean sine and a preset ADSR. R starts with a
 contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Tap SW2
 to select R, then adjust its timbre; tap again to return to L. Selecting a
 channel does not mute, reset, or retrigger either voice. Settings are retained
 in RAM until power-off, independently of the live CV inputs.
 
-After changing channels, each timbre knob uses pickup: move it to or through
-the channel's stored base value before it edits that parameter. An asterisk
-beside the OLED label means pickup is pending. The Chaos, Shape, and Fold
-meters show the effective modulated value, and their ticks show the physical
-knob positions. For Animate, noon is marked by the center tick. The ADSR knobs
-always act immediately and affect both outputs. Chaos is knob-only; CV2 is
-dedicated to right-channel pitch. An unpatched pitch input nominally plays C4;
-patch the same pitch signal into CV1 and CV2 to play both at the same keyed pitch.
+A star means pickup is pending. Move the upper tick (pot) through the lower
+tick (stored value) to edit after changing pages, channels or slots. Meter fills
+include modulation. Slot selection is absolute and does not need pickup.
+
+**Voice:** Chaos blends a keyed sine with the driven pendulum. Shape changes
+drive and harmonic balance. Fold drives the folder. Animate detunes only the
+pendulum by ±100 cents, with zero at noon. For unison patch the same pitch
+into CV1 and CV2.
+
+**Tone:** Interval scales the chaotic drive by 1:4, 1:2, 2:3, 1:1, 6:5, 5:4,
+4:3, 3:2, 2:1, 3:1 or 4:1. The drive is capped at 8 kHz for stability.
+Gravity sets the restoring force, with the original response at noon. The
+suboscillators follow the keyed pitch one and two octaves down, before the
+folder. Symmetry offsets the wet path for even harmonics. Mix goes dry to wet.
+Cutoff spans about 23 Hz–12 kHz before tracking and envelope modulation.
+Resonance emphasizes the cutoff. Maximum cutoff with zero tracking and LPG
+envelope depth bypasses filtering, preserving the original VCA.
+
+**Mod:** Envelope depth sweeps the low-pass gate with the shared ADSR. At
+full tracking the cutoff follows pitch at one octave per volt relative to C4.
+Each channel has a bipolar 0.01–100 Hz LFO with sine, triangle, pulse, falling
+saw and rising ramp. Two Gate 2 edges 10 ms–10 s apart set one cycle per
+pulse; after two missed periods the LFO returns to its free rate.
+
+Each channel has four routes, initially CV3 → Shape, CV4 → Fold, LFO → Cutoff
+and ADSR → Chaos. The first two start at full positive depth; the last two
+start at zero. Pick a slot with pot 5 and use pots 6–8 to choose:
+
+- Source: CV3, CV4, LFO, shared ADSR or keyed pitch (−1 at C0 to +1 at C8).
+- Target: Shape, Fold, Cutoff, Chaos, Animate, Gravity, Sub 1, Sub 2, Symmetry,
+  Mix or Resonance.
+- Depth: −100% to +100%, zero at noon. Routes sum before clamping.
 
 Attack, decay, and release span 1 ms to 10 s with the original cubic taper.
 Sustain spans silence to unity. CV modulation adds the normalized bipolar input
@@ -81,10 +111,9 @@ Dev Kit's nominal [-5 V to +5 V CV input range](https://github.com/daisyaudio/Se
 board tolerances may require pitch offset/scale calibration for accurate tuning.
 LED1 is green while gated and off otherwise, with no periodic blink. LED2 is no
 longer driven by the firmware because D11 is used for the OLED clock.
-The remaining switches, Gate 2, MIDI, and CV outputs are unused (CV outputs
-are initialized to zero).
+SW4, MIDI and the CV outputs are unused (CV outputs are initialized to zero).
 
-To audition, set attack and decay low, sustain high, release low, Chaos and Fold
+To audition, center SW3, set attack and decay low, sustain high, release low, Chaos and Fold
 low, and Animate at noon, then hold SW1. Patch pitch into CV1 for L and CV2
 for R, and a sequencer's gate into Gate 1 to play notes on both outputs.
 
@@ -102,7 +131,7 @@ I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OL
 using the SH1106 driver should work.
 
 To install the OLED panel:
-1. Desolder SW2 and LED2 from the board. We are going to use these pins for the OLED I2C lines.
+1. Isolate SW4 (D12) and LED2 (D11) for the OLED I2C lines. Keep SW2 for channel selection.
 2. Solder wires to the Seed3 pins on the back of the Eurorack Dev Kit board:
   * Pin 38 -> OLED VCC
   * Pin 40 -> OLED GND
@@ -110,7 +139,7 @@ To install the OLED panel:
   * Pin 13 (D12) -> OLED SDA
 3. You can mount the board physically to the front of the Dev Kit using [adhesive standoffs like these](https://www.amazon.com/dp/B0D4D56G5D).
 
-The OLED display shows a brief MesoShatter / Pendulate boot
+The OLED display shows a brief MesoShatter boot
 message, followed by a live graphical panel. The firmware checks addresses 0x3C and 0x3D at
 400 kHz and skips the screen if neither responds.
 
@@ -121,16 +150,13 @@ The panel refreshes at a target of 20 frames per second:
   and a live envelope level meter. Pitch is the selected channel's keyed pitch;
   SW2 switches the readout along with the waveform and timbre controls. Animate detunes
   only the pendulum, so it does not change this readout.
-- Middle: a rolling 20 ms trace of the selected channel's actual audio output,
+- Middle: Tone shows ratio, gravity, cutoff and resonance. Mod shows LFO and
+  routing details. Voice shows a rolling 20 ms trace of the selected channel's actual audio output,
   alongside the shared ADSR
   silhouette. The silhouette summarizes the settings, with compressed stage
   widths to keep short times visible; it is not a time-scaled envelope plot.
-- Bottom: eight meters in knob order, labeled ATK, DEC, SUS, REL, CHA, SHP,
-  FLD, ANI. Chaos, Shape, and Fold show the effective value after CV modulation;
-  a small tick above each meter marks its physical knob position. Animate fills
-  left or right from its center mark to show the signed detune. The top row is
-  shared ADSR; the bottom row belongs to the selected channel. An asterisk
-  indicates a timbre knob waiting for pickup.
+- Bottom: eight meters in pot order, with labels specific to the active page.
+  Animate, symmetry and routing depth fill left or right from the center mark.
 
 Drawing and page-batched I2C transfers run in the main loop, outside the audio
 callback. Only a small state copy briefly masks interrupts. If a display
