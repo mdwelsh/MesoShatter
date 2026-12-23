@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include "low_pass_gate.h"
 
 namespace mesoshatter {
 
@@ -13,53 +14,81 @@ class PendulumVoice {
     std::fill(history, history + 2 * kFilterSize, 0.f);
     writeIndex = 0;
     phase = drivePhase = angle = velocity = dc = 0.f;
+    cycles = 0;
+    initialized = false;
+    filter = {};
   }
 
-  void Configure(float pitch, float amount, float shape, float fold, float animate) {
+  void Configure(float pitch, const float* controls) {
+    const float shape = controls[Shape];
     const float frequency = 261.625565f * std::exp2(pitch / 12.f);
     phaseStep = kTau * frequency / (2.f * kSampleRate);
     // A bipolar quadratic taper gives fine detune control around noon.
-    const float centeredAnimate = 2.f * animate - 1.f;
+    const float centeredAnimate = 2.f * controls[Animate] - 1.f;
     const float detuneCents = 100.f * centeredAnimate * std::abs(centeredAnimate);
-    drivePhaseStep = phaseStep * std::exp2(detuneCents / 1200.f);
-    chaosAmount = amount;
+    const float ratio = ratios[Choice(controls[Interval], Intervals)];
+    const float step = phaseStep * ratio * std::exp2(detuneCents / 1200.f);
+    // Bound midpoint steps at the original C8 + 100 cents limit. Only the
+    // driven system needs a second integration step for very high ratios.
+    doubleStep = step > 0.44f;
+    drivePhaseStep = doubleStep ? std::min(step, kTau / 8.f) * 0.5f : step;
+    gravity = 3.3f * controls[Gravity];
+    // Ramp the audio mix and waveshaper controls over each millisecond.
+    // Interpolate normalized weights so changing sub levels preserves headroom.
+    const float norm = 1.f / (1.f + controls[Sub1] + controls[Sub2]);
+    mainLevel.Set(norm, initialized);
+    sub1.Set(controls[Sub1] * norm, initialized);
+    sub2.Set(controls[Sub2] * norm, initialized);
+    bias.Set(2.f * controls[Symmetry] - 1.f, initialized);
+    mix.Set(controls[Mix], initialized);
+    chaosAmount.Set(controls[Chaos], initialized);
+    drive.Set(1.f + 4.f * controls[Fold], initialized);
+    secondHarmonicMix.Set(0.65f * shape, initialized);
+    initialized = true;
+    rampFrame = 0;
+    filter.Configure(controls[Cutoff], controls[Resonance], controls[EnvDepth], controls[Tracking], pitch);
     force = 0.75f + 1.15f * shapeToDrive(shape);
-    secondHarmonicMix = 0.65f * shape;
-    drive = 1.f + 4.f * fold;
   }
 
   // Both outputs receive the exact same sample from the shared ADSR.
   float Next(float gain) {
+    if (rampFrame < 32) ++rampFrame;
+    const float main = mainLevel.At(rampFrame), lo = sub1.At(rampFrame), low = sub2.At(rampFrame);
+    const float harmonics = secondHarmonicMix.At(rampFrame), chaos = chaosAmount.At(rampFrame);
+    const float gainIn = drive.At(rampFrame), offset = bias.At(rampFrame), blend = mix.At(rampFrame);
     float oversampled[2];
     for (float& sample : oversampled) {
       const float carrier = Sine(phase);
 
-      // Integrate a damped, driven pendulum with a midpoint step. Time is
-      // measured in radians of its own drive so Animate detunes this system
-      // without changing the keyed sine or the behavior selected by Shape.
-      const float halfStep = 0.5f * drivePhaseStep;
-      const float midAngle = angle + halfStep * velocity;
-      const float midVelocity = velocity + halfStep * acceleration(angle, velocity, Sine(drivePhase));
-      velocity += drivePhaseStep * acceleration(midAngle, midVelocity, Sine(drivePhase + halfStep));
-      angle = WrapAngle(angle + drivePhaseStep * midVelocity);
-      phase = advancePhase(phase, phaseStep);
-      drivePhase = advancePhase(drivePhase, drivePhaseStep);
+      // Divide the keyed phase, not the chaotic drive. Maintain parity even
+      // when a sub is muted so turning it up never restarts its phase.
+      float subs = 0.f;
+      if (lo > 0.f) subs += lo * Sine((phase + kTau * (cycles & 1)) * 0.5f);
+      if (low > 0.f) subs += low * Sine((phase + kTau * cycles) * 0.25f);
+      StepPendulum();
+      if (doubleStep) StepPendulum();
+      phase += phaseStep;
+      if (phase >= kTau) {
+        phase -= kTau;
+        cycles = (cycles + 1) & 3;
+      }
 
       // Shape also changes the pendulum's harmonic balance in regions where
       // its motion locks to the carrier and becomes periodic again.
       const float fundamental = Sine(angle);
       const float secondHarmonic = 2.f * fundamental * Sine(angle + kTau / 4.f);
-      const float pendulum = fundamental + secondHarmonicMix * (secondHarmonic - fundamental);
-      const float signal = carrier + chaosAmount * (pendulum - carrier);
-      // Reflect successive peaks back through the range [-1, 1].
-      const float driven = signal * drive - 1.f;
+      const float pendulum = fundamental + harmonics * (secondHarmonic - fundamental);
+      const float signal = main * (carrier + chaos * (pendulum - carrier)) + subs;
+      // Bias the wet path only. Mix before decimation to keep paths aligned.
+      const float driven = signal * gainIn + offset - 1.f;
       const int period = static_cast<int>((driven + 10.f) * 0.25f);
-      sample = 1.f - std::abs(driven + 8.f - 4.f * period);
+      const float wet = 1.f - std::abs(driven + 8.f - 4.f * period);
+      sample = blend == 1.f ? wet : signal + blend * (wet - signal);
     }
     const float signal = Decimate(oversampled);
     dc += kDcCoefficient * (signal - dc);
     // Leave headroom for overshoot from the decimation filter.
-    return 0.7f * gain * (signal - dc);
+    return 0.7f * gain * filter.Next(signal - dc, gain);
   }
 
  private:
@@ -133,9 +162,34 @@ class PendulumVoice {
     return phase >= kTau ? phase - kTau : phase;
   }
 
-  float acceleration(float position, float speed, float excitation) const {
-    return force * excitation - 0.28f * speed - 1.65f * Sine(position);
+  void StepPendulum() {
+    const float halfStep = 0.5f * drivePhaseStep;
+    const float midAngle = angle + halfStep * velocity;
+    const float midVelocity = velocity + halfStep * acceleration(angle, velocity, Sine(drivePhase));
+    velocity += drivePhaseStep * acceleration(midAngle, midVelocity, Sine(drivePhase + halfStep));
+    angle = WrapAngle(angle + drivePhaseStep * midVelocity);
+    drivePhase = advancePhase(drivePhase, drivePhaseStep);
   }
+
+  float acceleration(float position, float speed, float excitation) const {
+    return force * excitation - 0.28f * speed - gravity * Sine(position);
+  }
+
+  LowPassGate filter;
+  unsigned cycles = 0;
+  bool doubleStep = false;
+  float gravity = 1.65f;
+  struct RampValue {
+    float start = 0, target = 0;
+    void Set(float next, bool initialized) {
+      start = initialized ? target : next;
+      target = next;
+    }
+    float At(float frame) const { return start + (target - start) * (frame / 32.f); }
+  };
+  bool initialized = false;
+  int rampFrame = 0;
+  RampValue mainLevel, sub1, sub2, bias, mix, chaosAmount, drive, secondHarmonicMix;
 
   float history[2 * kFilterSize];
   int writeIndex;
@@ -146,10 +200,7 @@ class PendulumVoice {
   float dc = 0.f;
   float phaseStep = 0.f;
   float drivePhaseStep = 0.f;
-  float chaosAmount = 0.f;
   float force = 0.f;
-  float secondHarmonicMix = 0.f;
-  float drive = 1.f;
 };
 
 }  // namespace mesoshatter
