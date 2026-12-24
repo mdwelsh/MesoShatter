@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-23T22:54:07",
+    "date": "2026-12-23T23:22:26",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -207,7 +207,7 @@
                         "x": 60.19,
                         "y": 55.0
                     },
-                    "uuid": "04fb94ed-784f-4e21-93d4-55f8bccf4033"
+                    "uuid": "2b4a4644-8241-4e1c-a271-d3e5a7dde981"
                 }
             ],
             "severity": "error",
@@ -222,7 +222,7 @@
                         "x": 57.4,
                         "y": 81.0
                     },
-                    "uuid": "91736131-30f9-4dca-8046-083299898f16"
+                    "uuid": "20bdfb16-4379-4889-ae51-ecde76f383e1"
                 },
                 {
                     "description": "Pad 2 [GND] of C19 on B.Cu",
@@ -245,7 +245,7 @@
                         "x": 57.4,
                         "y": 81.0
                     },
-                    "uuid": "91736131-30f9-4dca-8046-083299898f16"
+                    "uuid": "20bdfb16-4379-4889-ae51-ecde76f383e1"
                 },
                 {
                     "description": "Pad 2 [GND] of C49 on B.Cu",
@@ -276,7 +276,7 @@
                         "x": 60.19,
                         "y": 55.0
                     },
-                    "uuid": "04fb94ed-784f-4e21-93d4-55f8bccf4033"
+                    "uuid": "2b4a4644-8241-4e1c-a271-d3e5a7dde981"
                 }
             ],
             "severity": "error",
@@ -299,7 +299,7 @@
                         "x": 60.19,
                         "y": 35.0
                     },
-                    "uuid": "76f3894c-f7e2-4e96-9b63-a8bea2d7d984"
+                    "uuid": "cd76e484-21d5-45b7-bc27-9a30f4373b17"
                 }
             ],
             "severity": "error",
@@ -345,7 +345,7 @@
                         "x": 60.19,
                         "y": 55.0
                     },
-                    "uuid": "04fb94ed-784f-4e21-93d4-55f8bccf4033"
+                    "uuid": "2b4a4644-8241-4e1c-a271-d3e5a7dde981"
                 }
             ],
             "severity": "error",
@@ -429,7 +429,7 @@
                         "x": 66.5,
                         "y": 61.31
                     },
-                    "uuid": "33b2a497-111b-44b6-a2c2-04619b6ce2b8"
+                    "uuid": "34954374-8cf3-4713-b579-57a3fd80a258"
                 },
                 {
                     "description": "Pad 11 [GND] of U2 on B.Cu",
@@ -460,7 +460,7 @@
                         "x": 66.5,
                         "y": 74.0
                     },
-                    "uuid": "f7925162-75e3-4d5c-8f19-1af28efcddc1"
+                    "uuid": "1c82f08f-fb1d-4dee-8d9b-6925f58d3679"
                 }
             ],
             "severity": "error",
@@ -529,7 +529,7 @@
                         "x": 66.5,
                         "y": 61.31
                     },
-                    "uuid": "33b2a497-111b-44b6-a2c2-04619b6ce2b8"
+                    "uuid": "34954374-8cf3-4713-b579-57a3fd80a258"
                 }
             ],
             "severity": "error",
@@ -544,7 +544,7 @@
                         "x": 70.6,
                         "y": 81.0
                     },
-                    "uuid": "c0f5cc30-6711-4578-b8dc-5cc71a604fef"
+                    "uuid": "78111660-9d14-4525-aa60-ddcfd100a3b6"
                 },
                 {
                     "description": "Pad 2 [GND] of R48 on B.Cu",
@@ -667,7 +667,7 @@
                         "x": 70.6,
                         "y": 81.0
                     },
-                    "uuid": "c0f5cc30-6711-4578-b8dc-5cc71a604fef"
+                    "uuid": "78111660-9d14-4525-aa60-ddcfd100a3b6"
                 }
             ],
             "severity": "error",
@@ -736,7 +736,7 @@
                         "x": 87.5,
                         "y": 61.5
                     },
-                    "uuid": "7c91c337-7277-4603-9541-dfc0f6bf0020"
+                    "uuid": "bf28648e-0d30-4ba0-9979-dbfa9eb59bdf"
                 }
             ],
             "severity": "error",
@@ -751,7 +751,7 @@
                         "x": 87.5,
                         "y": 61.5
                     },
-                    "uuid": "7c91c337-7277-4603-9541-dfc0f6bf0020"
+                    "uuid": "bf28648e-0d30-4ba0-9979-dbfa9eb59bdf"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR6",
@@ -759,7 +759,7 @@
                         "x": 103.5,
                         "y": 61.5
                     },
-                    "uuid": "d63b68b6-4c88-455f-9991-794d79ed3fc5"
+                    "uuid": "99b0d841-672a-44c9-8916-7918bf2665d0"
                 }
             ],
             "severity": "error",
@@ -820,7 +820,7 @@
                         "x": 88.01,
                         "y": 110.1
                     },
-                    "uuid": "7320c539-d168-4144-abb4-a802a27ccdaa"
+                    "uuid": "ecdbb1e1-8df7-4785-8abf-f8260536b686"
                 },
                 {
                     "description": "PTH pad GND [GND] of J_CV_OUT_1",
@@ -843,7 +843,7 @@
                         "x": 94.0,
                         "y": 112.6
                     },
-                    "uuid": "f984b44a-1def-41ed-a867-0b70a67e0094"
+                    "uuid": "969f167a-8fd2-4d17-b57a-ba02dc69b42f"
                 },
                 {
                     "description": "PTH pad GND [GND] of J_GATE_IN_1",
@@ -912,7 +912,7 @@
                         "x": 103.5,
                         "y": 43.5
                     },
-                    "uuid": "c7f7cf9d-5d8c-4b74-988f-be270c57befe"
+                    "uuid": "7890aaab-7652-493e-8529-634cf69f75fe"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR3",
@@ -920,7 +920,7 @@
                         "x": 119.5,
                         "y": 43.5
                     },
-                    "uuid": "459ca87c-170c-4a5f-aa92-4b8235ee532a"
+                    "uuid": "47b565a3-fc8d-414c-927f-6ab5847c064d"
                 }
             ],
             "severity": "error",
@@ -935,7 +935,7 @@
                         "x": 103.5,
                         "y": 43.5
                     },
-                    "uuid": "c7f7cf9d-5d8c-4b74-988f-be270c57befe"
+                    "uuid": "7890aaab-7652-493e-8529-634cf69f75fe"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR1",
@@ -943,7 +943,7 @@
                         "x": 87.5,
                         "y": 43.5
                     },
-                    "uuid": "209c6e87-01fa-4732-9553-c14ffe5a00b0"
+                    "uuid": "8cf2d6eb-d303-4a0c-9f81-9d2dad62a679"
                 }
             ],
             "severity": "error",
@@ -958,7 +958,7 @@
                         "x": 103.5,
                         "y": 61.5
                     },
-                    "uuid": "d63b68b6-4c88-455f-9991-794d79ed3fc5"
+                    "uuid": "99b0d841-672a-44c9-8916-7918bf2665d0"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR7",
@@ -966,7 +966,7 @@
                         "x": 119.5,
                         "y": 61.5
                     },
-                    "uuid": "5be002d5-bd41-4562-86d3-4cb79d8415de"
+                    "uuid": "f744119a-b9d9-4e2d-85ce-f811f5802cc7"
                 }
             ],
             "severity": "error",
@@ -981,7 +981,7 @@
                         "x": 103.5,
                         "y": 61.5
                     },
-                    "uuid": "d63b68b6-4c88-455f-9991-794d79ed3fc5"
+                    "uuid": "99b0d841-672a-44c9-8916-7918bf2665d0"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR2",
@@ -989,7 +989,7 @@
                         "x": 103.5,
                         "y": 43.5
                     },
-                    "uuid": "c7f7cf9d-5d8c-4b74-988f-be270c57befe"
+                    "uuid": "7890aaab-7652-493e-8529-634cf69f75fe"
                 }
             ],
             "severity": "error",
@@ -1035,7 +1035,7 @@
                         "x": 94.0,
                         "y": 117.88
                     },
-                    "uuid": "1169666b-6448-400a-ae08-a30a8bfec545"
+                    "uuid": "b5fb416f-b1de-40e9-9ced-b0a59a09c34e"
                 }
             ],
             "severity": "error",
@@ -1142,7 +1142,7 @@
                         "x": 119.5,
                         "y": 43.5
                     },
-                    "uuid": "459ca87c-170c-4a5f-aa92-4b8235ee532a"
+                    "uuid": "47b565a3-fc8d-414c-927f-6ab5847c064d"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR4",
@@ -1150,7 +1150,7 @@
                         "x": 135.5,
                         "y": 43.5
                     },
-                    "uuid": "20280749-e852-4842-a74f-8a2d036071da"
+                    "uuid": "3055b18e-9779-4eb2-b0bc-adac65e72a74"
                 }
             ],
             "severity": "error",
@@ -1165,7 +1165,7 @@
                         "x": 119.5,
                         "y": 61.5
                     },
-                    "uuid": "5be002d5-bd41-4562-86d3-4cb79d8415de"
+                    "uuid": "f744119a-b9d9-4e2d-85ce-f811f5802cc7"
                 },
                 {
                     "description": "PTH pad 1 [GND] of VR8",
@@ -1173,7 +1173,7 @@
                         "x": 135.5,
                         "y": 61.5
                     },
-                    "uuid": "a9f994ae-19fe-461f-a3ff-7178469e921b"
+                    "uuid": "3c31db14-c0ee-408b-8a43-9700972f0a1c"
                 }
             ],
             "severity": "error",
@@ -1380,7 +1380,7 @@
                         "x": 122.0,
                         "y": 61.5
                     },
-                    "uuid": "c2470b63-5122-40ea-8f44-62279fa497f1"
+                    "uuid": "3d871ceb-7910-413a-a394-00b946f6b96a"
                 }
             ],
             "severity": "error",
@@ -1464,7 +1464,7 @@
                         "x": 92.5,
                         "y": 61.5
                     },
-                    "uuid": "ac934909-e3e7-4cff-a644-173aa744ec00"
+                    "uuid": "2cbe6038-e036-4937-b657-258de8b1808c"
                 },
                 {
                     "description": "PTH pad 21 [+3.3VA] of A1",
@@ -1487,7 +1487,7 @@
                         "x": 92.5,
                         "y": 61.5
                     },
-                    "uuid": "ac934909-e3e7-4cff-a644-173aa744ec00"
+                    "uuid": "2cbe6038-e036-4937-b657-258de8b1808c"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR6",
@@ -1495,7 +1495,7 @@
                         "x": 108.5,
                         "y": 61.5
                     },
-                    "uuid": "fdea1a30-8218-4389-9794-a3551cec16ba"
+                    "uuid": "1762ceeb-30ca-4936-97fa-8b68a590067b"
                 }
             ],
             "severity": "error",
@@ -1533,7 +1533,7 @@
                         "x": 108.5,
                         "y": 43.5
                     },
-                    "uuid": "812c2626-741d-4ce6-9c5a-adf303110543"
+                    "uuid": "93330078-588c-4e92-94e5-639e90c63f27"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR1",
@@ -1541,7 +1541,7 @@
                         "x": 92.5,
                         "y": 43.5
                     },
-                    "uuid": "c4423edf-4aee-4af4-be3b-4b1a60ff3b58"
+                    "uuid": "65c1bf6f-dd6a-480d-8bbe-872ec13c38ba"
                 }
             ],
             "severity": "error",
@@ -1556,7 +1556,7 @@
                         "x": 108.5,
                         "y": 43.5
                     },
-                    "uuid": "812c2626-741d-4ce6-9c5a-adf303110543"
+                    "uuid": "93330078-588c-4e92-94e5-639e90c63f27"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR6",
@@ -1564,7 +1564,7 @@
                         "x": 108.5,
                         "y": 61.5
                     },
-                    "uuid": "fdea1a30-8218-4389-9794-a3551cec16ba"
+                    "uuid": "1762ceeb-30ca-4936-97fa-8b68a590067b"
                 }
             ],
             "severity": "error",
@@ -1579,7 +1579,7 @@
                         "x": 108.5,
                         "y": 61.5
                     },
-                    "uuid": "fdea1a30-8218-4389-9794-a3551cec16ba"
+                    "uuid": "1762ceeb-30ca-4936-97fa-8b68a590067b"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR7",
@@ -1587,7 +1587,7 @@
                         "x": 124.5,
                         "y": 61.5
                     },
-                    "uuid": "86f3255c-596f-4c80-a598-5e2fcded0e41"
+                    "uuid": "9a217304-2cf6-42c6-b7ca-895521543b8c"
                 }
             ],
             "severity": "error",
@@ -1602,7 +1602,7 @@
                         "x": 124.5,
                         "y": 43.5
                     },
-                    "uuid": "57dbdcd4-2a13-43c5-a964-21bb9151a730"
+                    "uuid": "cd277b81-deeb-4fb0-9168-b49b03a503d8"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR2",
@@ -1610,7 +1610,7 @@
                         "x": 108.5,
                         "y": 43.5
                     },
-                    "uuid": "812c2626-741d-4ce6-9c5a-adf303110543"
+                    "uuid": "93330078-588c-4e92-94e5-639e90c63f27"
                 }
             ],
             "severity": "error",
@@ -1625,7 +1625,7 @@
                         "x": 124.5,
                         "y": 61.5
                     },
-                    "uuid": "86f3255c-596f-4c80-a598-5e2fcded0e41"
+                    "uuid": "9a217304-2cf6-42c6-b7ca-895521543b8c"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR8",
@@ -1633,7 +1633,7 @@
                         "x": 140.5,
                         "y": 61.5
                     },
-                    "uuid": "d6ad186a-ddcd-4e84-9a0a-da2031bd0d93"
+                    "uuid": "f74047f4-7bc7-4112-a7b3-f3e4c8768304"
                 }
             ],
             "severity": "error",
@@ -1648,7 +1648,7 @@
                         "x": 140.5,
                         "y": 43.5
                     },
-                    "uuid": "a175ae1a-8679-41d0-a3d6-82cd394cdce6"
+                    "uuid": "969c744d-cefe-4897-979e-a1a00ada543d"
                 },
                 {
                     "description": "PTH pad 3 [+3.3VA] of VR3",
@@ -1656,7 +1656,7 @@
                         "x": 124.5,
                         "y": 43.5
                     },
-                    "uuid": "57dbdcd4-2a13-43c5-a964-21bb9151a730"
+                    "uuid": "cd277b81-deeb-4fb0-9168-b49b03a503d8"
                 }
             ],
             "severity": "error",
@@ -1748,7 +1748,7 @@
                         "x": 122.0,
                         "y": 43.5
                     },
-                    "uuid": "40c33bc1-2fc6-4b69-8326-c51dceffe9bf"
+                    "uuid": "a9f394cc-6103-4427-9d2b-ec82e5c030e6"
                 }
             ],
             "severity": "error",
@@ -1771,7 +1771,7 @@
                         "x": 90.0,
                         "y": 61.5
                     },
-                    "uuid": "41c32382-cb3e-428a-aea9-5882b39ec267"
+                    "uuid": "9a1bb585-7a31-4a1a-b370-afd38369f6a7"
                 }
             ],
             "severity": "error",
@@ -1794,7 +1794,7 @@
                         "x": 90.0,
                         "y": 43.5
                     },
-                    "uuid": "ccc5aa99-596b-4aba-b77d-7beb1d129b47"
+                    "uuid": "e164682d-0138-4ed9-a5a2-be55ec6b9516"
                 }
             ],
             "severity": "error",
@@ -1863,53 +1863,7 @@
                         "x": 138.0,
                         "y": 43.5
                     },
-                    "uuid": "d10df835-e28b-453d-952a-a34ee0633a66"
-                }
-            ],
-            "severity": "error",
-            "type": "unconnected_items"
-        },
-        {
-            "description": "Missing connection between items",
-            "items": [
-                {
-                    "description": "Pad 2 [+3.3V] of R19 on B.Cu",
-                    "pos": {
-                        "x": 103.325,
-                        "y": 96.5
-                    },
-                    "uuid": "e2763f49-205c-4320-be0e-ea71e7c03c08"
-                },
-                {
-                    "description": "Pad 2 [+3.3V] of R30 on B.Cu",
-                    "pos": {
-                        "x": 110.325,
-                        "y": 96.5
-                    },
-                    "uuid": "6ca5c0f3-284f-4227-9930-770015941843"
-                }
-            ],
-            "severity": "error",
-            "type": "unconnected_items"
-        },
-        {
-            "description": "Missing connection between items",
-            "items": [
-                {
-                    "description": "Pad 2 [+3.3V] of R19 on B.Cu",
-                    "pos": {
-                        "x": 103.325,
-                        "y": 96.5
-                    },
-                    "uuid": "e2763f49-205c-4320-be0e-ea71e7c03c08"
-                },
-                {
-                    "description": "Track [+3.3V] on F.Cu, length 5.5300 mm",
-                    "pos": {
-                        "x": 86.27,
-                        "y": 108.8
-                    },
-                    "uuid": "ce2e2bc6-e108-4c67-95e8-42d3c071f2b0"
+                    "uuid": "b4902cd0-04b0-4b1d-9791-21ee4ca48df1"
                 }
             ],
             "severity": "error",
@@ -1978,7 +1932,53 @@
                         "x": 106.0,
                         "y": 61.5
                     },
-                    "uuid": "5d813c2e-1d5c-4811-9144-350598965168"
+                    "uuid": "c49dacf5-eec2-4d65-a8a4-1b2e8a892d7e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [+3.3V] of R19 on B.Cu",
+                    "pos": {
+                        "x": 103.325,
+                        "y": 96.5
+                    },
+                    "uuid": "e2763f49-205c-4320-be0e-ea71e7c03c08"
+                },
+                {
+                    "description": "Pad 2 [+3.3V] of R30 on B.Cu",
+                    "pos": {
+                        "x": 110.325,
+                        "y": 96.5
+                    },
+                    "uuid": "6ca5c0f3-284f-4227-9930-770015941843"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [+3.3V] of R19 on B.Cu",
+                    "pos": {
+                        "x": 103.325,
+                        "y": 96.5
+                    },
+                    "uuid": "e2763f49-205c-4320-be0e-ea71e7c03c08"
+                },
+                {
+                    "description": "Track [+3.3V] on F.Cu, length 5.5300 mm",
+                    "pos": {
+                        "x": 86.27,
+                        "y": 108.8
+                    },
+                    "uuid": "b8528e21-3265-49a1-81c7-bde27cfea935"
                 }
             ],
             "severity": "error",
@@ -2047,7 +2047,7 @@
                         "x": 138.0,
                         "y": 61.5
                     },
-                    "uuid": "72de9eea-9694-431e-8908-b49bc2b85942"
+                    "uuid": "872a46cb-e46b-4603-8984-5e69f13f96ed"
                 }
             ],
             "severity": "error",
@@ -2139,7 +2139,7 @@
                         "x": 106.0,
                         "y": 43.5
                     },
-                    "uuid": "96d48344-630b-40cd-b950-f1523e7620bd"
+                    "uuid": "204a23fb-fd59-40eb-bff4-7cbd9781128a"
                 }
             ],
             "severity": "error",
@@ -4837,111 +4837,5 @@
             "type": "unconnected_items"
         }
     ],
-    "violations": [
-        {
-            "description": "Footprint 'Fiducial_1mm_Mask2mm' does not match copy in library 'Fiducial'",
-            "items": [
-                {
-                    "description": "Footprint FD3",
-                    "pos": {
-                        "x": 145.0,
-                        "y": 113.0
-                    },
-                    "uuid": "01bf9599-0ea7-4fe5-88ee-4f1a1a5b536b"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "The current configuration does not include the footprint library 'shnsly'",
-            "items": [
-                {
-                    "description": "Footprint H1",
-                    "pos": {
-                        "x": 46.0,
-                        "y": 25.0
-                    },
-                    "uuid": "0f02dddc-d4e5-4da2-871c-dc48a099fd68"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "Footprint 'Fiducial_1mm_Mask2mm' does not match copy in library 'Fiducial'",
-            "items": [
-                {
-                    "description": "Footprint FD1",
-                    "pos": {
-                        "x": 44.0,
-                        "y": 118.0
-                    },
-                    "uuid": "3330a048-5e38-4e30-977e-613b5b74f31e"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "The current configuration does not include the footprint library 'shnsly'",
-            "items": [
-                {
-                    "description": "Footprint H2",
-                    "pos": {
-                        "x": 46.0,
-                        "y": 123.0
-                    },
-                    "uuid": "8661c4b4-8f3a-4424-9113-128a15c0b68e"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "The current configuration does not include the footprint library 'shnsly'",
-            "items": [
-                {
-                    "description": "Footprint H3",
-                    "pos": {
-                        "x": 142.0,
-                        "y": 25.0
-                    },
-                    "uuid": "aa9f4668-17ab-4b6b-bd2d-de5ab5355ff7"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        },
-        {
-            "description": "Footprint 'Fiducial_1mm_Mask2mm' does not match copy in library 'Fiducial'",
-            "items": [
-                {
-                    "description": "Footprint FD2",
-                    "pos": {
-                        "x": 44.0,
-                        "y": 30.0
-                    },
-                    "uuid": "d9c2019a-6c8d-4aa2-b86b-eb85140cff2e"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_mismatch"
-        },
-        {
-            "description": "The current configuration does not include the footprint library 'shnsly'",
-            "items": [
-                {
-                    "description": "Footprint H4",
-                    "pos": {
-                        "x": 142.0,
-                        "y": 123.0
-                    },
-                    "uuid": "ef334457-a578-4809-96b6-137eb743ff10"
-                }
-            ],
-            "severity": "warning",
-            "type": "lib_footprint_issues"
-        }
-    ]
+    "violations": []
 }

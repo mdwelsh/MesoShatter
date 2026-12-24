@@ -1,7 +1,6 @@
 # MesoShatter 3U mechanical placement — compact 22 HP revision
 
-**Only the display and new navigation section are routed.** This is an editable
-KiCad draft. Do not send it for PCB fabrication or faceplate machining yet.
+These notes describe the SMD source and shared panel. **Only the display and navigation are routed on the SMD board.** For the routed THT-A prototype see [through-hole](../../../through-hole/README.md). Check actual hardware before cutting the panel.
 
 ## Geometry and mounting
 
@@ -18,8 +17,8 @@ KiCad draft. Do not send it for PCB fabrication or faceplate machining yet.
 
 Doepfer specifies a 128.5 mm faceplate height and a 5.08 mm HP grid. A 108 mm
 carrier leaves space for typical Eurorack rails; the target case's rail profile
-and rear depth still need physical confirmation. The PCB's four relocated corner
-slots are optional support points, not the rail mounting holes. Pots and jacks
+and rear depth still need physical confirmation. Neither carrier has PCB corner
+slots or fiducials. Pots and jacks
 secure the board to the faceplate with nuts; four independent panel holes secure
 the module to the rails.
 
@@ -151,15 +150,12 @@ and power polarity, without the logo, QR code, dimensions or draft caption.
 
 ## Validation and remaining work
 
-- 111 footprints: 23 front and 88 rear, including two DNP pull-ups.
+- 104 footprints: 23 front and 81 rear, including two DNP pull-ups.
 - KiCad connectivity checks cover the display, both pull-ups, encoder, FUNCTION
   and their local returns.
-- KiCad schematic parity: **0 issues**. ERC: 0 errors, 12 library warnings.
+- KiCad schematic parity: **0 issues**. ERC: 0 violations.
 - KiCad DRC: **no pad shorts, pad clearance errors, hole collisions, copper-edge
   clearance errors, or overlapping courtyards** in this placement.
-- Seven library warnings remain: four inherited references to the missing
-  `shnsly` library (mounting slots) and three inherited fiducial
-  differences from the installed library. Their embedded board geometry exists.
 - **208 unconnected items remain.** There are 64 track segments, one via and no
   copper zones. Complete routing and planes, then perform full DRC, ERC, electrical review,
   silkscreen cleanup and mechanical fit checks before fabrication.

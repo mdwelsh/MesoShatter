@@ -1,0 +1,38 @@
+side,quantity_to_fit,value_or_part,footprint,references
+front,1,PEC11R-4220F-S0024,PEC11R-4xxxF-Sxxxx,ENC1
+front,8,RD901F-40-15F-B10K-00D,Potentiometer_Alpha_RD901F-40-00D_Single_Vertical,VR1 VR2 VR3 VR4 VR5 VR6 VR7 VR8
+front,1,SH1106 I2C,OLED_SH1106_1.3in_1x04_P2.54mm,J8
+front,1,TL1105KF250Q,TL1105SPF250Q_SILK,SW1
+front,12,WQP-WQP518MA switched mono,EURO_JACK_3.5MM,J_AUDIO_IN_L1 J_AUDIO_IN_R1 J_AUDIO_OUT_L1 J_AUDIO_OUT_R1 J_CV_IN_1 J_CV_IN_2 J_CV_IN_3 J_CV_IN_4 J_CV_OUT_1 J_CV_OUT_2 J_GATE_IN_1 J_GATE_IN_2
+rear,10,100K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R17 R24 R33 R37 R41 R46 R61 R64 R73 R78
+rear,8,100NF,C_Disc_D5.0mm_W2.5mm_P5.00mm,C2 C3 C5 C6 C13 C19 C20 C33
+rear,8,100R,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R23 R31 R55 R60 R63 R66 R79 R80
+rear,4,100UF,CP_Radial_D6.3mm_P2.50mm,C39 C44 C46 C49
+rear,6,10K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R19 R30 R62 R65 R67 R68
+rear,2,10UF,C_Rect_L7.2mm_W3.5mm_P5.00mm,C50 C51
+rear,2,120K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R48 R56
+rear,2,1M,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R18 R28
+rear,2,1N5819,D_DO-41_SOD81_P10.16mm_Horizontal,D1 D2
+rear,4,1NF,C_Disc_D5.0mm_W2.5mm_P5.00mm,C14 C15 C16 C18
+rear,2,1k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R83 R84
+rear,4,200K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R35 R36 R39 R45
+rear,1,2K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R32
+rear,2,2N3904,TO-92_Inline_Wide,Q1 Q2
+rear,2,330PF,C_Disc_D5.0mm_W2.5mm_P5.00mm,C4 C17
+rear,4,33K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R34 R38 R42 R47
+rear,2,33PF,C_Disc_D5.0mm_W2.5mm_P5.00mm,C21 C22
+rear,2,3R3,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R5 R9
+rear,0,4.7k,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R81 R82
+rear,2,62K,R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,R49 R57
+rear,1,CD4051BE,DIP-16_W7.62mm_Socket,U12
+rear,1,"Daisy Seed3, 40-pin compatible module",Electrosmith_Daisy_Seed,A1
+rear,1,"Eurorack 2x5 straight unshrouded header, 2.54 mm pitch",EURO_PWR_HEADER_2x05,P1
+rear,2,Ferrite bead,L_Axial_L6.6mm_D2.7mm_P10.16mm_Horizontal_Vishay_IM-2,FB2 FB3
+rear,1,LM4040DIZ-10.0,TO-92_Inline_Wide,U3
+rear,1,MCP6004-I/P,DIP-14_W7.62mm_Socket,U2
+rear,3,TL072CP,DIP-8_W7.62mm_Socket,U1 U13 U15
+rear,3,DIP-8 socket,7.62 mm row spacing,U1 U13 U15
+rear,1,DIP-14 socket,7.62 mm row spacing,U2
+rear,1,DIP-16 socket,7.62 mm row spacing,U12
+rear,2,1x20 female socket strip,2.54 mm pitch; 15.24 mm between rows,A1
+front,1,1x04 male pins if not on display,2.54 mm pitch; verify installed height,J8

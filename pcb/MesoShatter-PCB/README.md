@@ -1,6 +1,10 @@
 # MesoShatter PCB
 
-The active KiCad design is a **3U mechanical placement draft, not a fabrication release**.
+**For the routed prototype, use [through-hole/](through-hole/README.md).** The 22 HP THT-A carrier is a four-layer, all-through-hole design for hand assembly. Check the [full-size fit sheet](through-hole/fit-1to1.pdf) before ordering the [prototype PCB](through-hole/fabrication/MesoShatter-THT-A-Gerbers.zip). It has not been built or bench-tested.
+
+## SMD source design (not for fabrication)
+
+The project in this parent directory is the **partially routed SMD placement draft**.
 Open `MesoShatter.kicad_pro`. The 108 × 108 mm carrier fits behind a 22 HP,
 111.42 × 128.5 × 3 mm faceplate. Eight pots and twelve jacks form four columns
 beside the SH1106 OLED, push encoder and FUNCTION button. The rear Seed sockets

@@ -111,7 +111,8 @@ def attach(f, name, ox=0, oy=0):
 
 # Drop the carrier USB and microSD circuits, artwork and unused Dev Kit controls.
 # The Seed3's own programming port is part of A1, not J7.
-for ref in ('J7', 'U14', 'R1', 'R2', 'U7', 'R50', 'R51', 'R52', 'R53', 'R54',
+for ref in ('H1','H2','H3','H4','FD1','FD2','FD3',
+            'J7', 'U14', 'R1', 'R2', 'U7', 'R50', 'R51', 'R52', 'R53', 'R54',
             'QR1', 'LOGO1', 'SW2', 'SW3', 'SW4', 'LED1', 'R25', 'R40', 'R44',
             'LED2', 'R43', 'J_MIDI_IN1', 'J_MIDI_THRU1', 'J_MIDI_OUT1',
             'U11', 'D3', 'C1', 'C47', 'R3', 'R4', 'R6', 'R10', 'R29', 'R59'):
@@ -209,6 +210,12 @@ for ref,(x,y) in front.items():
     else:
         f.SetPosition(v(x,y))
     if ref.startswith('J_'):
+        # Keep the barrel and ground-lug detail off exposed through holes.
+        for g in f.GraphicalItems():
+            if g.GetLayer()==p.F_SilkS and (g.GetShape()==p.SHAPE_T_CIRCLE or
+                    min(g.GetStart().y,g.GetEnd().y)>=p.FromMM(y+4.49) and
+                    max(g.GetStart().y,g.GetEnd().y)>p.FromMM(y+4.51)):
+                g.SetLayer(p.F_Fab)
         attach(f, 'QingPu-jack-envelope.wrl')
     elif ref=='SW1':
         attach(f, 'Pushbutton-envelope.wrl')
@@ -224,10 +231,7 @@ for ref in rear:
 # Centre the rear Seed behind the first jack column. The two socket rows
 # straddle the jack tails; the raised daughterboard clears the trimmed leads.
 seed_x,seed_y = COLUMN[0]-7.62,121.5
-fixed = {'A1':(seed_x,seed_y), 'H1':(46,25), 'H2':(46,123),
-         'H3':(RIGHT-6,25), 'H4':(RIGHT-6,123), 'FD1':(44,118),
-         'FD2':(44,30), 'FD3':(RIGHT-3,113),
-         'P1':(54,48),
+fixed = {'A1':(seed_x,seed_y), 'P1':(54,48),
          'R81':(65.27,29.5), 'R82':(67.81,29.5),
          'R83':(77.38,88.48), 'R84':(77.38,85.94)}
 for ref in ('R83','R84'):

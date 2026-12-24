@@ -116,7 +116,7 @@
 			(width 0.127)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "130d752f-3708-4c3d-a776-43e043d6ca6c")
 	)
 	(fp_line
@@ -126,7 +126,7 @@
 			(width 0.127)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "e9f5c350-2f11-4f26-8ee7-e1a2b1586faa")
 	)
 	(fp_line
@@ -146,7 +146,7 @@
 			(width 0.127)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "d4a78b40-6e89-48b6-83d5-b8722f2e492c")
 	)
 	(fp_line
@@ -187,7 +187,7 @@
 			(type solid)
 		)
 		(fill no)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "709e68b3-ee15-41f2-b80f-aa3d6852e255")
 	)
 	(fp_circle
@@ -198,7 +198,7 @@
 			(type solid)
 		)
 		(fill no)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "3d7beaec-dd4c-4e3d-8b21-154f6100d4e2")
 	)
 	(pad "GND" thru_hole circle

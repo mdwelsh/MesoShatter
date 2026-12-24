@@ -1,0 +1,32 @@
+Drill report for MesoShatter.kicad_pcb
+Created on 2026-12-23T23:39:32
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  In1.Cu                    in1
+    L3 :  In2.Cu                    in2
+    L4 :  B.Cu                      back
+
+
+Drill file 'MesoShatter-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.350mm  0.0138"  (55 holes))
+    T2  0.750mm  0.0295"  (4 holes))
+    T3  0.800mm  0.0315"  (197 holes))
+    T4  1.000mm  0.0394"  (28 holes))
+    T5  1.016mm  0.0400"  (4 holes))
+    T6  1.050mm  0.0413"  (5 holes))
+    T7  1.100mm  0.0433"  (106 holes)  (with 16 slots)
+    T8  1.900mm  0.0748"  (2 holes)  (with 2 slots)
+
+    Total plated holes count 401
+
+
+Drill file 'MesoShatter-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  3.200mm  0.1260"  (4 holes))
+
+    Total unplated holes count 4

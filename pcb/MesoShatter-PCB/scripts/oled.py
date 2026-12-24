@@ -24,7 +24,8 @@ def write_footprint(directory):
   (attr through_hole)
   (property "Reference" "REF**" (at 0 -1.5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "{NAME}" (at 0 26) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))''']
-    for layer, margin in [('F.Fab', 0), ('F.CrtYd', .5), ('F.SilkS', .15)]:
+    # Opposite-side PTH leads occupy the area under the raised display.
+    for layer, margin in [('F.Fab', 0), ('F.CrtYd', .5)]:
         edge = WIDTH/2 + margin
         parts.append(f'  (fp_rect (start {-edge:g} {-margin:g}) (end {edge:g} {HEIGHT+margin:g}) '
                      f'(stroke (width 0.1) (type default)) (fill none) (layer "{layer}"))')

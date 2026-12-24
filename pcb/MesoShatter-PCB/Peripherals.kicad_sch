@@ -1274,7 +1274,7 @@
 					(justify left bottom)
 				)
 			)
-			(property "Footprint" "Potentiometer_THT:Potentiometer_Alpha_RD901F-40-00D_Single_Vertical"
+			(property "Footprint" "PartsFromEagle:9MM_SNAP-IN_POT_SILK"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1296,7 +1296,7 @@
 					)
 				)
 			)
-			(property "Description" "Threaded 10k linear pot, Alpha RD901F, 10 mm panel shoulder"
+			(property "Description" "9mm vertical snap-in pot, Alpha / Panasonic style"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
