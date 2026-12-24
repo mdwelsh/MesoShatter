@@ -24,14 +24,18 @@ To use another installation, run `make GCC_PATH=/path/to/toolchain/bin`.
 libDaisy is built automatically when its archive is missing.
 
 Firmware outputs are written to `build/MesoShatter.elf`,
-`build/MesoShatter.hex`, and `build/MesoShatter.bin`.
+`build/MesoShatter.hex`, and `build/MesoShatter.bin` for the original Dev Kit.
+For the [compact 22 HP carrier](pcb/MesoShatter-PCB/README.md), use
+`make -j4 BOARD=compact`. The separate build in `build/compact/` uses direct
+GPIO controls instead of initializing the Dev Kit's MIDI, switches and LEDs.
 
 ## Flashing
 
 For this module, flash over USB DFU using:
 
 ```sh
-make program-dfu
+make program-dfu               # Original Dev Kit
+make BOARD=compact program-dfu # Compact carrier only
 ```
 
 Use this command for future flashing, rather than ST-Link or `st-flash`.
@@ -46,10 +50,15 @@ oscillator, one on each audio output, with separate timbre settings. Their
 32 kHz. Both outputs play simultaneously with independent pitch CVs and a
 shared gate. Animate detune can differ. Audio inputs are unused.
 
-Use SW3 to pick a page. The ADSR is shared; the remaining sound controls are
-independent for L and R. SW2 selects the channel on all three pages.
+**Compact carrier:** turn the encoder to cycle through Voice, Tone and Mod.
+Press it to switch L/R editing. Gate 1 plays both voices. FUNCTION is read
+but has no assigned action, and there is no audition button.
 
-| SW3 | Pots 1–4 | Pots 5–8 |
+**Original Dev Kit:** SW3 picks the page and SW2 selects the channel. Switch
+positions and SW references below apply only to this board. On either board,
+the ADSR is shared; the remaining sound controls are independent for L and R.
+
+| Page (Dev Kit SW3) | Pots 1–4 | Pots 5–8 |
 | --- | --- | --- |
 | Voice (center) | Attack, decay, sustain, release | Chaos, shape, fold, animate |
 | Tone (up) | Interval, gravity, sub −1, sub −2 | Symmetry, wet mix, cutoff, resonance |
@@ -61,13 +70,13 @@ independent for L and R. SW2 selects the channel on all three pages.
 | CV 2 | Right pitch, nominal 1 V/oct; 0 V = C4, limited to C0–C8 |
 | CV 3–4 | Assignable bipolar sources; initially Shape and Fold on both channels |
 | Gate 2 | Reset both LFO phases; repeated pulses synchronize them |
-| Gate 1 / SW1 | Hold the note gate; SW1 auditions at the current pitch |
-| SW2 | Toggle which channel's timbre settings the knobs edit: L or R |
+| Gate 1 | Hold the note gate; Dev Kit SW1 also auditions at the current pitch |
+| Encoder push / Dev Kit SW2 | Toggle which channel's timbre settings the knobs edit: L or R |
 
-L is selected at boot and follows the pots if SW3 starts on Voice. On other
+L is selected at boot and follows the pots on Voice (the compact default). On other
 pages L starts with a clean sine and a preset ADSR. R starts with a
-contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Tap SW2
-to select R, then adjust its timbre; tap again to return to L. Selecting a
+contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Press the encoder
+or Dev Kit SW2 to select R; press again to return to L. Selecting a
 channel does not mute, reset, or retrigger either voice. Settings are retained
 in RAM until power-off, independently of the live CV inputs.
 
@@ -109,13 +118,13 @@ Sustain spans silence to unity. CV modulation adds the normalized bipolar input
 (-1 to +1) to its pot, then clamps the result to 0–1. Pitch scaling assumes the
 Dev Kit's nominal [-5 V to +5 V CV input range](https://github.com/daisyaudio/Seed3-DevKit-Eurorack#specifications);
 board tolerances may require pitch offset/scale calibration for accurate tuning.
-LED1 is green while gated and off otherwise, with no periodic blink. LED2 is no
+On the Dev Kit, LED1 is green while gated and off otherwise. LED2 is no
 longer driven by the firmware because D11 is used for the OLED clock.
 SW4, MIDI and the CV outputs are unused (CV outputs are initialized to zero).
 
-To audition, center SW3, set attack and decay low, sustain high, release low, Chaos and Fold
-low, and Animate at noon, then hold SW1. Patch pitch into CV1 for L and CV2
-for R, and a sequencer's gate into Gate 1 to play notes on both outputs.
+To play, select Voice, set attack and decay low, sustain high, release low,
+Chaos and Fold low, and Animate at noon. Patch pitch into CV1 for L and CV2
+for R, and a sequencer's gate into Gate 1. On a Dev Kit you can also hold SW1.
 
 The ported DSP lives in `src/dsp/` and retains MesoTyphoon's MIT license in
 `src/dsp/LICENSE.MesoTyphoon`.
@@ -130,7 +139,18 @@ The OLED panel is optional but makes it much easier to see what's happening live
 I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OLED
 using the SH1106 driver should work.
 
-To install the OLED panel:
+**MesoShatter 3U PCB draft:** Use J8 instead of flying wires. With the display
+facing you and pins at the top, the order is GND, VCC (3.3 V), SCK (SCL), SDA.
+LED2 and SW4 are omitted on this board. Check the [mechanical notes and fit template](pcb/MesoShatter-PCB/review/2026-12-13/3U-layout/design-notes.md#oled-module-j8)
+before assembly; similar displays can have the supply pins reversed.
+
+The compact carrier has no MIDI or key expander. D13/D14 read rotation, D7
+reads the encoder push and D0 reads FUNCTION. Only the OLED uses the I²C bus.
+R81/R82 are optional if the module already has suitable pull-ups. See the
+[navigation notes](pcb/MesoShatter-PCB/review/2026-12-13/3U-layout/design-notes.md#navigation-controls)
+for bring-up and pin assignments.
+
+**Original Eurorack Dev Kit only** (photos above):
 1. Isolate SW4 (D12) and LED2 (D11) for the OLED I2C lines. Keep SW2 for channel selection.
 2. Solder wires to the Seed3 pins on the back of the Eurorack Dev Kit board:
   * Pin 38 -> OLED VCC
@@ -148,7 +168,7 @@ The panel refreshes at a target of 20 frames per second:
 - Header: L/R selectors with the edited channel filled, nearest note and signed
   cents offset, a filled square while gated,
   and a live envelope level meter. Pitch is the selected channel's keyed pitch;
-  SW2 switches the readout along with the waveform and timbre controls. Animate detunes
+  channel selection switches the readout, waveform and timbre controls. Animate detunes
   only the pendulum, so it does not change this readout.
 - Middle: Tone shows ratio, gravity, cutoff and resonance. Mod shows LFO and
   routing details. Voice shows a rolling 20 ms trace of the selected channel's actual audio output,

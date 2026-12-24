@@ -35,7 +35,19 @@ SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
 
 BOOT_BIN=$(SYSTEM_FILES_DIR)/dsy_bootloader_v6_4-extdfu-2000ms.bin
 
+# Keep compact-carrier objects separate from the original Dev Kit build.
+ifeq ($(BOARD),compact)
+C_DEFS += -DMESOSHATTER_COMPACT
+override BUILD_DIR := build/compact
+endif
+
 include $(SYSTEM_FILES_DIR)/Makefile
+
+ifeq ($(BOARD),compact)
+$(BUILD_DIR): | build
+build:
+	mkdir -p $@
+endif
 
 # Build libDaisy on the first application build.
 $(BUILD_DIR)/$(TARGET).elf: $(LIBDAISY_DIR)/build/libdaisy.a

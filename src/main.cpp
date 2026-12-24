@@ -1,17 +1,25 @@
-#include "eurorack_devkit.h"
 #include "instrument.h"
+#ifdef MESOSHATTER_COMPACT
+#include "compact_hardware.h"
+#else
+#include "eurorack_devkit.h"
+#endif
 #include "dev/oled_sh1106.h"
 #include "util/scopedirqblocker.h"
 
 using namespace daisy;
-using namespace daisy::eurorack_devkit;
 
 namespace
 {
-Hardware hw;
+#ifdef MESOSHATTER_COMPACT
+mesoshatter::CompactHardware hw;
+#else
+eurorack_devkit::Hardware hw;
+#endif
 mesoshatter::Instrument synth;
 bool clock_high = false;
 bool display_available = false;
+I2CHandle panel_bus;
 
 // Send an entire page in one transaction instead of one transaction per pixel
 // byte. A frame takes about 25 ms at 400 kHz; audio IRQs stay enabled throughout.
@@ -22,8 +30,7 @@ class PanelTransport
     void Init(const Config& config)
     {
         address_ = config.i2c_address;
-        if(bus_.Init(config.i2c_config) != I2CHandle::Result::OK)
-            display_available = false;
+        // ShowBootScreen has already initialized the shared I2C1 peripheral.
     }
     void SendCommand(uint8_t command)
     {
@@ -48,11 +55,10 @@ class PanelTransport
     {
         // A disconnected/faulty screen must not stall every subsequent frame.
         if(display_available
-           && bus_.TransmitBlocking(address_, data, size, 20)
+           && panel_bus.TransmitBlocking(address_, data, size, 20)
                   != I2CHandle::Result::OK)
             display_available = false;
     }
-    I2CHandle bus_;
     uint8_t address_ = 0x3C;
 };
 OledDisplay<SH1106Driver<128, 64, PanelTransport>> display;
@@ -67,19 +73,18 @@ void ShowBootScreen()
     transport.i2c_config.pin_config.scl = seed::D11;
     transport.i2c_config.pin_config.sda = seed::D12;
 
-    // Reclaim LED2/SW4 pins after hw.Init(). Probe both common addresses so
+    // On the Dev Kit this reclaims LED2/SW4. Probe both common addresses so
     // an absent display does not cause the driver's long transfer timeouts.
-    I2CHandle bus;
-    if(bus.Init(transport.i2c_config) != I2CHandle::Result::OK)
+    if(panel_bus.Init(transport.i2c_config) != I2CHandle::Result::OK)
         return;
     System::Delay(100); // Allow the OLED's power supply to settle.
     uint8_t nop[] = {0x00, 0xE3}; // Command control byte, SH1106 NOP.
     transport.i2c_address = 0x3C;
-    if(bus.TransmitBlocking(transport.i2c_address, nop, sizeof(nop), 10)
+    if(panel_bus.TransmitBlocking(transport.i2c_address, nop, sizeof(nop), 10)
        != I2CHandle::Result::OK)
     {
         transport.i2c_address = 0x3D;
-        if(bus.TransmitBlocking(transport.i2c_address, nop, sizeof(nop), 10)
+        if(panel_bus.TransmitBlocking(transport.i2c_address, nop, sizeof(nop), 10)
            != I2CHandle::Result::OK)
             return;
     }
@@ -102,23 +107,31 @@ void AudioCallback(AudioHandle::InputBuffer,
                    size_t)
 {
     hw.UpdateAllControls();
-    const bool gate = hw.gate_in1.State() || hw.sw1.Pressed();
     const bool clock = hw.gate_in2.State();
+#ifdef MESOSHATTER_COMPACT
+    const bool gate = hw.gate_in1.State();
+    const bool toggle_channel = hw.encoder_push.RisingEdge();
+    const auto page = hw.page;
+#else
+    const bool gate = hw.gate_in1.State() || hw.sw1.Pressed();
+    const bool toggle_channel = hw.sw2.RisingEdge();
     const int pos = hw.sw3.Read();
     const auto page = pos == Switch3::POS_CENTER ? mesoshatter::Voice
                     : pos == Switch3::POS_UP ? mesoshatter::Tone : mesoshatter::Mod;
+#endif
     float pots[8];
     for(int i = 0; i < 8; ++i)
         pots[i] = mesoshatter::Unit(hw.pot[i].Value());
     const float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
                         hw.cv[2].Value(), hw.cv[3].Value()};
-    synth.Render(pots, cv, gate, hw.sw2.RisingEdge(), page, clock && !clock_high,
+    synth.Render(pots, cv, gate, toggle_channel, page, clock && !clock_high,
                  [&](int ch, int i, float y) { out[ch][i] = y; });
     clock_high = clock;
 
+#ifndef MESOSHATTER_COMPACT
     hw.led1.Set(0.f, gate ? 1.f : 0.f, 0.f);
     hw.led1.Update();
-    // LED2 shares D11 with OLED SCL; never drive it as a GPIO here.
+#endif
 }
 } // namespace
 
@@ -134,7 +147,7 @@ int main(void)
     for(auto& cv : hw.cv)
         cv.SetSampleRate(control_rate);
 
-    hw.SetDacOut(DacHandle::Channel::BOTH, 0);
+    hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, 0);
     ShowBootScreen();
     hw.seed.StartAudio(AudioCallback);
     uint32_t last_frame = System::GetNow();

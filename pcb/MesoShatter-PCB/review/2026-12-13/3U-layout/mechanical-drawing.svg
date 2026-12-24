@@ -1,95 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 280 188">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="940" viewBox="0 0 220 188">
 <style>text {font-family:Arial,sans-serif;fill:#162333} .panel text{fill:#f3f5f6} .small{font-size:2.7px} .note{font-size:3px}</style>
-<rect width="280" height="188" fill="#f5f7fa"/>
+<rect width="220" height="188" fill="#f5f7fa"/>
 <text x="10" y="12" font-size="6">MesoShatter · 3U mechanical placement</text>
-<text x="10" y="19" class="note">34 HP · 3 mm faceplate · 168 × 108 mm carrier PCB · dimensions in mm</text>
-<g class="panel" transform="translate(10 27)"><rect x="0.1" y="0.1" width="172.18" height="128.3" rx=".7" fill="#20262c" stroke="#9ca7af" stroke-width=".2"/>
+<text x="10" y="19" class="note">22 HP · 3 mm faceplate · 108 × 108 mm carrier PCB · dimensions in mm</text>
+<g class="panel" transform="translate(10 27)"><rect x="0.1" y="0.1" width="111.22" height="128.3" rx=".7" fill="#20262c" stroke="#9ca7af" stroke-width=".2"/>
 <g font-family="Arial,sans-serif" text-anchor="middle" fill="#f3f5f6">
-<text x="110" y="11" font-size="4">MesoShatter</text>
-<circle cx="76.19" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="76.19" y="19.05" font-size="1.6">CTRL 1</text>
-<circle cx="100.19" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="100.19" y="19.05" font-size="1.6">CTRL 2</text>
-<circle cx="124.19" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="124.19" y="19.05" font-size="1.6">CTRL 3</text>
-<circle cx="148.19" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="148.19" y="19.05" font-size="1.6">CTRL 4</text>
-<circle cx="76.19" cy="46.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="76.19" y="39.05" font-size="1.6">CTRL 5</text>
-<circle cx="100.19" cy="46.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="100.19" y="39.05" font-size="1.6">CTRL 6</text>
-<circle cx="124.19" cy="46.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="124.19" y="39.05" font-size="1.6">CTRL 7</text>
-<circle cx="148.19" cy="46.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="148.19" y="39.05" font-size="1.6">CTRL 8</text>
-<circle cx="76.19" cy="68.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="76.19" cy="68.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="76.19" y="61.05" font-size="1.6">CV IN 1</text>
-<circle cx="100.19" cy="68.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="100.19" cy="68.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="100.19" y="61.05" font-size="1.6">CV IN 2</text>
-<circle cx="124.19" cy="68.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="124.19" cy="68.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="124.19" y="61.05" font-size="1.6">CV IN 3</text>
-<circle cx="148.19" cy="68.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="148.19" cy="68.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="148.19" y="61.05" font-size="1.6">CV IN 4</text>
-<circle cx="76.19" cy="88.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="76.19" cy="88.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="76.19" y="81.05" font-size="1.6">CV OUT 1</text>
-<circle cx="100.19" cy="88.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="100.19" cy="88.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="100.19" y="81.05" font-size="1.6">CV OUT 2</text>
-<circle cx="124.19" cy="88.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="124.19" cy="88.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="124.19" y="81.05" font-size="1.6">IN L</text>
-<circle cx="148.19" cy="88.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="148.19" cy="88.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="148.19" y="81.05" font-size="1.6">OUT L</text>
-<circle cx="76.19" cy="108.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="76.19" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="76.19" y="101.05" font-size="1.6">GATE IN 1</text>
-<circle cx="100.19" cy="108.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="100.19" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="100.19" y="101.05" font-size="1.6">GATE IN 2</text>
-<circle cx="124.19" cy="108.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="124.19" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="124.19" y="101.05" font-size="1.6">IN R</text>
-<circle cx="148.19" cy="108.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="148.19" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="148.19" y="101.05" font-size="1.6">OUT R</text>
-<circle cx="20.189999999999998" cy="26.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="20.189999999999998" cy="26.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="20.189999999999998" y="19.05" font-size="1.6">MIDI IN</text>
-<circle cx="20.189999999999998" cy="48.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="20.189999999999998" cy="48.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="20.189999999999998" y="41.05" font-size="1.6">MIDI THRU</text>
-<circle cx="20.189999999999998" cy="70.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
-<circle cx="20.189999999999998" cy="70.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="20.189999999999998" y="63.05" font-size="1.6">MIDI OUT</text>
-<circle cx="44.19" cy="26.25" r="2.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="44.19" y="19.05" font-size="1.6">RGB</text>
-<circle cx="44.19" cy="48.25" r="2.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="44.19" y="41.05" font-size="1.6">STATUS</text>
-<circle cx="44.19" cy="70.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="44.19" y="63.05" font-size="1.6">BUTTON 1</text>
-<circle cx="44.19" cy="90.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="44.19" y="83.05" font-size="1.6">BUTTON 2</text>
-<circle cx="20.189999999999998" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="20.189999999999998" y="101.05" font-size="1.6">SWITCH 3</text>
-<circle cx="44.19" cy="108.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<text x="44.19" y="101.05" font-size="1.6">SWITCH 4</text>
+<text x="75.71" y="14" font-size="4">MesoShatter</text>
+<rect x="9.71" y="27.45" width="32" height="18" fill="#0b171f" stroke="#dce4e8" stroke-width=".2"/>
+<circle cx="25.71" cy="71.25" r="4.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="25.71" y="62.25" font-size="1.6">ENC / PUSH</text>
+<circle cx="25.71" cy="96.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="25.71" y="89.05" font-size="1.6">FUNCTION</text>
+<circle cx="51.71" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="51.71" y="17.25" font-size="1.6">CTRL 1</text>
+<circle cx="67.71" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="67.71" y="17.25" font-size="1.6">CTRL 2</text>
+<circle cx="83.71" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="83.71" y="17.25" font-size="1.6">CTRL 3</text>
+<circle cx="99.71" cy="26.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="99.71" y="17.25" font-size="1.6">CTRL 4</text>
+<circle cx="51.71" cy="44.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="51.71" y="35.25" font-size="1.6">CTRL 5</text>
+<circle cx="67.71" cy="44.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="67.71" y="35.25" font-size="1.6">CTRL 6</text>
+<circle cx="83.71" cy="44.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="83.71" y="35.25" font-size="1.6">CTRL 7</text>
+<circle cx="99.71" cy="44.25" r="3.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="99.71" y="35.25" font-size="1.6">CTRL 8</text>
+<circle cx="51.71" cy="66.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="51.71" cy="66.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="51.71" y="59.05" font-size="1.6">CV IN 1</text>
+<circle cx="67.71" cy="66.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="67.71" cy="66.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="67.71" y="59.05" font-size="1.6">CV IN 2</text>
+<circle cx="83.71" cy="66.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="83.71" cy="66.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="83.71" y="59.05" font-size="1.6">CV IN 3</text>
+<circle cx="99.71" cy="66.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="99.71" cy="66.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="99.71" y="59.05" font-size="1.6">CV IN 4</text>
+<circle cx="51.71" cy="84.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="51.71" cy="84.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="51.71" y="77.05" font-size="1.6">CV OUT 1</text>
+<circle cx="67.71" cy="84.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="67.71" cy="84.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="67.71" y="77.05" font-size="1.6">CV OUT 2</text>
+<circle cx="83.71" cy="84.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="83.71" cy="84.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="83.71" y="77.05" font-size="1.6">IN L</text>
+<circle cx="99.71" cy="84.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="99.71" cy="84.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="99.71" y="77.05" font-size="1.6">OUT L</text>
+<circle cx="51.71" cy="102.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="51.71" cy="102.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="51.71" y="95.05" font-size="1.6">GATE IN 1</text>
+<circle cx="67.71" cy="102.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="67.71" cy="102.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="67.71" y="95.05" font-size="1.6">GATE IN 2</text>
+<circle cx="83.71" cy="102.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="83.71" cy="102.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="83.71" y="95.05" font-size="1.6">IN R</text>
+<circle cx="99.71" cy="102.25" r="6.0" fill="#67727c" stroke="#a1adb7" stroke-width=".2"/>
+<circle cx="99.71" cy="102.25" r="3.1" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<text x="99.71" y="95.05" font-size="1.6">OUT R</text>
 <circle cx="7.5" cy="3" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<circle cx="164.98" cy="3" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<circle cx="104.02" cy="3" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
 <circle cx="7.5" cy="125.5" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
-<circle cx="164.98" cy="125.5" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
+<circle cx="104.02" cy="125.5" r="1.6" fill="#111519" stroke="#dce4e8" stroke-width=".2"/>
 </g></g>
-<rect x="12.19" y="37.25" width="168" height="108" fill="none" stroke="#28b8cc" stroke-width=".4" stroke-dasharray="2 1"/>
-<text x="10" y="163" class="note">172.38 × 128.5 panel; cyan dashed line = PCB behind panel.</text>
+<rect x="11.71" y="37.25" width="108" height="108" fill="none" stroke="#28b8cc" stroke-width=".4" stroke-dasharray="2 1"/>
+<text x="10" y="163" class="note">111.42 × 128.5 panel; cyan dashed line = PCB behind panel.</text>
 <text x="10" y="169" class="note">Grey rings: Ø12 × 1 deep FRONT jack nut pockets; Ø6.2 through.</text>
-<text x="10" y="175" class="note">Ø7.2 pot holes. Retain hex nuts; fit without extra jack washers.</text>
-<text x="10" y="181" class="note">Mechanical draft — verify nut sizes, switch travel and LED heights before machining.</text>
-<g transform="translate(192 31)">
+<text x="10" y="175" class="note">Ø7.2 pots. Ø8.2 encoder clearance; no encoder nut. Omit jack washers.</text>
+<text x="10" y="181" class="note">OLED 32 × 18 through, centre (25.71, 36.45) from panel top left. Verify fit before machining.</text>
+<g transform="translate(134 27)">
 <text x="0" y="0" font-size="4">Jack section</text>
 <text x="0" y="6" class="small">PCB front z = 0</text>
 <rect x="4" y="50" width="60" height="3.2" fill="#b18c40"/>
@@ -105,9 +89,9 @@
 <text x="0" y="86" class="note">Jack thread end z ≈ 14.5</text>
 <text x="0" y="92" class="note">Nominal engagement: 2.5</text>
 <text x="0" y="105" font-size="4">Rear arrangement</text>
-<text x="0" y="113" class="note">Seed on rear sockets.</text>
-<text x="0" y="119" class="note">All support electronics rear.</text>
-<text x="0" y="125" class="note">Allow access to USB / SD.</text>
+<text x="0" y="113" class="note">Seed sockets straddle first jack column.</text>
+<text x="0" y="119" class="note">Trim jack leads; verify Seed clearance.</text>
+<text x="0" y="125" class="note">16 × 18 pitch. Use Ø12 or smaller knobs.</text>
 <text x="0" y="135" class="small">Control models are simplified envelopes.</text>
-<text x="0" y="141" class="small">New electrical routing still required.</text>
+<text x="0" y="141" class="small">Routing incomplete. Check oled-fit.svg.</text>
 </g></svg>

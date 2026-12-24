@@ -7,7 +7,13 @@ from pathlib import Path
 import csv
 import json
 import math
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
 import pcbnew as p
+import oled
+from geometry import (WIDTH, HEIGHT, LEFT, TOP, RIGHT, BOTTOM, COLUMN,
+                      POT_ROW, JACK_ROW, UI_X)
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'review/2026-12-13/pre-3U'
@@ -70,14 +76,18 @@ model_file('Daisy-Seed-sockets.wrl',
            + box(15.24,-24.13,4.25,2.54,50.8,8.5,black))
 model_file('Pushbutton-envelope.wrl', box(0,0,1.8,6,6,3.6,black)
            + cylinder(0,0,8.55,1.75,9.9,'0.65 0.06 0.04'))
-model_file('Toggle-envelope.wrl', box(0,0,4,8,5,8,metal)
-           + cylinder(0,0,10,3,4,metal)
-           + cylinder(0,0,15,1.2,6,metal))
 power=box(0,0,1.25,12.7,5.1,2.5,black)
 for x in (-5.08,-2.54,0,2.54,5.08):
     for y in (-1.27,1.27):
         power += box(x,y,5.55,.65,.65,6.1,metal)
 model_file('Eurorack-power-envelope.wrl',power)
+model_file('SH1106-envelope.wrl', oled.envelope(box, cylinder))
+# PEC11R-4220F-S0024: board mounted, no nut bridging the 3.5 mm gap to panel.
+model_file('PEC11R-envelope.wrl', box(0,0,3.25,12.5,13.4,6.5,metal)
+           + cylinder(0,0,10,3.5,7,black) + cylinder(0,0,20,3,13,metal)
+           + box(0,2.25,26.52,3.8,.45,.04,black))
+local_lib = ROOT / 'libs/MesoShatter.pretty'
+oled.write_footprint(local_lib)
 
 b = p.LoadBoard(str(BASE / 'MesoShatter.kicad_pcb'))
 before = {f.GetReference(): {x.GetNumber(): x.GetNetname() for x in f.Pads() if x.GetNetname()}
@@ -98,6 +108,66 @@ def attach(f, name, ox=0, oy=0):
     m.m_Offset.x = ox
     m.m_Offset.y = oy
     f.Models().push_back(m)
+
+# Drop the carrier USB and microSD circuits, artwork and unused Dev Kit controls.
+# The Seed3's own programming port is part of A1, not J7.
+for ref in ('J7', 'U14', 'R1', 'R2', 'U7', 'R50', 'R51', 'R52', 'R53', 'R54',
+            'QR1', 'LOGO1', 'SW2', 'SW3', 'SW4', 'LED1', 'R25', 'R40', 'R44',
+            'LED2', 'R43', 'J_MIDI_IN1', 'J_MIDI_THRU1', 'J_MIDI_OUT1',
+            'U11', 'D3', 'C1', 'C47', 'R3', 'R4', 'R6', 'R10', 'R29', 'R59'):
+    b.Remove(fps.pop(ref))
+    del before[ref]
+
+# Import new parts, including pin metadata, sheet UUIDs and assembly options,
+# directly from the live schematic instead of maintaining a second netlist.
+kicad = Path('/Applications/KiCad/KiCad.app/Contents')
+with tempfile.TemporaryDirectory() as tmp:
+    xml = Path(tmp)/'panel.xml'
+    subprocess.run([str(kicad/'MacOS/kicad-cli'), 'sch', 'export', 'netlist',
+                    '--format', 'kicadxml', '-o', str(xml), str(ROOT/'MesoShatter.kicad_sch')], check=True)
+    schematic = ET.parse(xml)
+connections = {(node.get('ref'), node.get('pin')): (net.get('name'),node)
+               for net in schematic.findall('nets/net') for node in net.findall('node')}
+
+def connect(ref, pad):
+    pin = pad.GetNumber()
+    name,node = connections[ref,pin]
+    if not b.FindNet(name):
+        b.Add(p.NETINFO_ITEM(b,name))
+    pad.SetNet(b.FindNet(name))
+    pad.SetPinType(node.get('pintype',''))
+    pad.SetPinFunction(node.get('pinfunction',''))
+    before[ref][pin] = name
+
+# Include explicit no-connects from the schematic so former carrier signals
+# cannot survive on the Seed header when rebuilding from the original board.
+for pad in fps['A1'].Pads():
+    if pad.GetNumber():
+        connect('A1', pad)
+for pad in fps['SW1'].Pads():
+    connect('SW1',pad)
+for ref in ('J8','R81','R82','ENC1','R83','R84'):
+    part = schematic.find(f'components/comp[@ref="{ref}"]')
+    library,name = part.findtext('footprint').split(':')
+    folder = ROOT/'libs'/(library+'.pretty')
+    if not folder.exists():
+        folder = kicad/'SharedSupport/footprints'/(library+'.pretty')
+    f = p.FootprintLoad(str(folder),name)
+    f.SetReference(ref)
+    f.SetValue(part.findtext('value'))
+    f.GetField(p.FIELD_T_DATASHEET).SetText(part.findtext('datasheet',''))
+    f.SetFPID(p.LIB_ID(library,name))
+    sheet = part.find('sheetpath')
+    f.SetPath(p.KIID_PATH(sheet.get('tstamps')+part.findtext('tstamps')))
+    f.SetSheetname(sheet.get('names'))
+    f.SetSheetfile('Peripherals.kicad_sch')
+    f.SetDNP(part.find('property[@name="dnp"]') is not None)
+    b.Add(f)
+    fps[ref] = f
+    before[ref] = {}
+    for pad in f.Pads():
+        if pad.GetNumber():
+            connect(ref,pad)
 
 # Replace the unthreaded pots with the threaded 10 mm shoulder-height family.
 pot_name = 'Potentiometer_Alpha_RD901F-40-00D_Single_Vertical'
@@ -122,19 +192,15 @@ for i in range(1,9):
     new.SetOrientationDegrees(90)
     attach(new, 'Alpha-RD901F-envelope.wrl', 7.5, -2.5)
 
-front = {}
-for i in range(1,9):
-    front['VR%d'%i] = (114+24*((i-1)%4), 36+20*((i-1)//4))
-for i in range(1,5):
-    front['J_CV_IN_%d'%i] = (114+24*(i-1),78)
-front.update({
-    'J_CV_OUT_1':(114,98), 'J_CV_OUT_2':(138,98),
-    'J_AUDIO_IN_L1':(162,98), 'J_AUDIO_OUT_L1':(186,98),
-    'J_GATE_IN_1':(114,118), 'J_GATE_IN_2':(138,118),
-    'J_AUDIO_IN_R1':(162,118), 'J_AUDIO_OUT_R1':(186,118),
-    'J_MIDI_IN1':(58,36), 'J_MIDI_THRU1':(58,58), 'J_MIDI_OUT1':(58,80),
-    'LED1':(82,36), 'LED2':(82,58),
-    'SW1':(82,80), 'SW2':(82,100), 'SW3':(58,118), 'SW4':(82,118)})
+front = {'J8':(UI_X,31.5), 'ENC1':(UI_X,81), 'SW1':(UI_X,106)}
+for i in range(8):
+    front['VR%d'%(i+1)] = (COLUMN[i%4], POT_ROW[i//4])
+jack_rows = [('J_CV_IN_1','J_CV_IN_2','J_CV_IN_3','J_CV_IN_4'),
+             ('J_CV_OUT_1','J_CV_OUT_2','J_AUDIO_IN_L1','J_AUDIO_OUT_L1'),
+             ('J_GATE_IN_1','J_GATE_IN_2','J_AUDIO_IN_R1','J_AUDIO_OUT_R1')]
+for y,refs in zip(JACK_ROW,jack_rows):
+    for x,ref in zip(COLUMN,refs):
+        front[ref] = (x,y)
 for ref,(x,y) in front.items():
     f = fps[ref]
     if ref.startswith('VR'):
@@ -142,24 +208,11 @@ for ref,(x,y) in front.items():
         f.SetPosition(v(x-2.5,y+7.5))
     else:
         f.SetPosition(v(x,y))
-    if ref=='LED1':
-        f.SetPosition(v(x,y-3.2385))
-    elif ref=='LED2':
-        f.SetPosition(v(x,y-1.27))
-    if ref.startswith('LED'):
-        # Nominal elevated lead assembly; set actual lens tips flush to panel.
-        led_models=list(f.Models())
-        f.Models().clear()
-        for m in led_models:
-            m.m_Offset.z=2.2 if ref=='LED1' else 1.4
-            model_wrappers.append(m)
-            f.Models().push_back(m)
     if ref.startswith('J_'):
         attach(f, 'QingPu-jack-envelope.wrl')
-    elif ref.startswith('SW'):
-        attach(f, 'Pushbutton-envelope.wrl' if ref in ('SW1','SW2') else 'Toggle-envelope.wrl')
-        if ref in ('SW1','SW2'):
-            f.SetValue('TL1105KF250Q')
+    elif ref=='SW1':
+        attach(f, 'Pushbutton-envelope.wrl')
+        f.SetValue('TL1105KF250Q')
 
 # All non-control components go behind the carrier, including the socketed Seed.
 rear = set(fps) - set(front)
@@ -168,11 +221,19 @@ for ref in rear:
     if f.GetLayer() == p.F_Cu:
         f.Flip(f.GetPosition(), p.FLIP_DIRECTION_LEFT_RIGHT)
 
-fixed = {'A1':(90.5,82), 'H1':(46,25), 'H2':(46,123),
-         'H3':(202,25), 'H4':(202,123), 'FD1':(44,118),
-         'FD2':(44,33), 'FD3':(202,116),
-         'J7':(44,91), 'U7':(50.5,106), 'P1':(62,48),
-         'QR1':(70,31), 'LOGO1':(71,69)}
+# Centre the rear Seed behind the first jack column. The two socket rows
+# straddle the jack tails; the raised daughterboard clears the trimmed leads.
+seed_x,seed_y = COLUMN[0]-7.62,121.5
+fixed = {'A1':(seed_x,seed_y), 'H1':(46,25), 'H2':(46,123),
+         'H3':(RIGHT-6,25), 'H4':(RIGHT-6,123), 'FD1':(44,118),
+         'FD2':(44,30), 'FD3':(RIGHT-3,113),
+         'P1':(54,48),
+         'R81':(65.27,29.5), 'R82':(67.81,29.5),
+         'R83':(77.38,88.48), 'R84':(77.38,85.94)}
+for ref in ('R83','R84'):
+    fps[ref].SetOrientationDegrees(180)
+for ref in ('R81','R82'):
+    fps[ref].SetOrientationDegrees(-90)
 fps['A1'].SetOrientationDegrees(0)
 attach(fps['A1'], 'Daisy-Seed-sockets.wrl')
 # Vendor Seed3 STEP: board at X=0..18, Y=0..51.15; row centres 1.43/16.67.
@@ -202,25 +263,39 @@ obstacles = []
 for ref in front:
     for pad in fps[ref].Pads():
         r = pad.GetBoundingBox()
-        obstacles.append((p.ToMM(r.GetX())-.6,p.ToMM(r.GetY())-.6,
-                          p.ToMM(r.GetRight())+.6,p.ToMM(r.GetBottom())+.6))
+        margin = 1.6 if ref == 'J8' and not pad.GetNumber() else .6
+        obstacles.append((p.ToMM(r.GetX())-margin,p.ToMM(r.GetY())-margin,
+                          p.ToMM(r.GetRight())+margin,p.ToMM(r.GetBottom())+margin))
 for ref in fixed:
     obstacles.append(rect(fps[ref],.65))
-# Full daughterboard/socket envelope, not only the footprint's pad extents.
-obstacles.append((88,30,108.5,85))
+# Reserve the Seed body and USB approach for the rear placement pass.
+# Only the three central jack tails are allowed under the socketed module.
+seed_keepout = (seed_x-2.5,seed_y-51.5,seed_x+17.74,BOTTOM)
+obstacles.append(seed_keepout)
+# Allow the mating IDC plug and leave the negative-rail legend unobstructed.
+power_keepout = (48.5,38.6,59.5,58.3)
+obstacles.append(power_keepout)
+for ref in front:
+    for pad in fps[ref].Pads():
+        box_pad = pad.GetBoundingBox()
+        x,y = p.ToMM(box_pad.GetX()),p.ToMM(box_pad.GetY())
+        u,w = p.ToMM(box_pad.GetRight()),p.ToMM(box_pad.GetBottom())
+        if overlap((x,y,u,w),seed_keepout):
+            assert ref in {row[0] for row in jack_rows}, ref
+            assert x > seed_x+2 and u < seed_x+15.24-2, ref
 
 moving = [fps[r] for r in rear if r not in fixed]
 moving.sort(key=lambda f: (-(rect(f)[2]-rect(f)[0])*(rect(f)[3]-rect(f)[1]),f.GetReference()))
-grid = [(x/2,y/2) for x in range(86,411) for y in range(46,251)]
+grid = [(x/2,y/2) for x in range(2*(LEFT+3),2*(RIGHT-3)+1) for y in range(46,251)]
 for f in moving:
     old = f.GetPosition()
-    tx = 43+(p.ToMM(old.x)-50)*1.12
+    tx = LEFT+3+(p.ToMM(old.x)-50)*(WIDTH-6)/145
     ty = 23+(p.ToMM(old.y)-26.5)*.78
     candidates = sorted(grid, key=lambda a:(a[0]-tx)**2+(a[1]-ty)**2)
     for x,y in candidates:
         f.SetPosition(v(x,y))
         r = rect(f)
-        if r[0]<42 or r[2]>206 or r[1]<22 or r[3]>126:
+        if r[0]<LEFT+2 or r[2]>RIGHT-2 or r[1]<TOP+2 or r[3]>BOTTOM-2:
             continue
         if any(overlap(r,o) for o in obstacles):
             continue
@@ -235,8 +310,8 @@ def line(a,c,layer=p.Edge_Cuts,width=.05):
     s.SetStart(v(*a));s.SetEnd(v(*c));s.SetLayer(layer);s.SetWidth(p.FromMM(width))
     b.Add(s)
 
-for a,c in [((40,20),(208,20)),((208,20),(208,128)),
-            ((208,128),(40,128)),((40,128),(40,20))]:
+corners = [(LEFT,TOP),(RIGHT,TOP),(RIGHT,BOTTOM),(LEFT,BOTTOM)]
+for a,c in zip(corners,corners[1:]+corners[:1]):
     line(a,c)
 
 def text(label,x,y,size=1,layer=p.F_SilkS):
@@ -254,35 +329,119 @@ for f in fps.values():
     if f.GetReference() in front:
         f.Reference().SetVisible(False)
 
-text('MesoShatter',143,24,2.2)
+text('MesoShatter',114,24,2.2)
 for i in range(1,9):
     x,y=front['VR%d'%i];text('CTRL %d'%i,x,y-8,.95)
 labels = {'J_CV_IN_1':'CV IN 1','J_CV_IN_2':'CV IN 2','J_CV_IN_3':'CV IN 3','J_CV_IN_4':'CV IN 4',
           'J_CV_OUT_1':'CV OUT 1','J_CV_OUT_2':'CV OUT 2','J_AUDIO_IN_L1':'AUDIO IN L',
           'J_AUDIO_OUT_L1':'AUDIO OUT L','J_AUDIO_IN_R1':'AUDIO IN R','J_AUDIO_OUT_R1':'AUDIO OUT R',
           'J_GATE_IN_1':'GATE IN 1','J_GATE_IN_2':'GATE IN 2',
-          'J_MIDI_IN1':'MIDI IN','J_MIDI_THRU1':'MIDI THRU','J_MIDI_OUT1':'MIDI OUT',
-          'LED1':'RGB','LED2':'STATUS','SW1':'BUTTON 1','SW2':'BUTTON 2','SW3':'SWITCH 3','SW4':'SWITCH 4'}
+          'SW1':'FUNCTION'}
 for ref,label in labels.items():
     x,y=front[ref];text(label,x,y-8,.8)
-text('3U MECHANICAL DRAFT - ROUTING REQUIRED',146,124,.85,p.B_SilkS)
-text('SEED - REAR SOCKETS',94,89,1,p.B_SilkS)
-text('168 x 108 mm / 34 HP panel',144,23,1,p.B_SilkS)
+text('ENC / PUSH',UI_X,70,.8)
+text('J8  SH1106  I2C',UI_X,26,.9)
+text('SEED - REAR SOCKETS',COLUMN[0],65,.9,p.B_SilkS)
+
+# Keep the denser rear legend off component bodies and exposed terminals.
+# Use fabrication-only designators where no nearby silk space remains.
+def bounds(item):
+    r = item.GetBoundingBox()
+    return tuple(p.ToMM(i) for i in (r.GetX(),r.GetY(),r.GetRight(),r.GetBottom()))
+
+occupied = [rect(fps[r],.08) for r in rear] + [power_keepout]
+occupied += [bounds(pad) for r in front for pad in fps[r].Pads()]
+occupied += [bounds(item) for item in b.GetDrawings() if item.GetLayer()==p.B_SilkS]
+for ref in sorted(rear, key=lambda r:(r.startswith(('R','C')),r)):
+    f = fps[ref]
+    t = f.Reference()
+    if not t.IsVisible() or t.GetLayer()!=p.B_SilkS:
+        continue
+    x1,y1,x2,y2 = rect(f,.2)
+    x,y = (x1+x2)/2,(y1+y2)/2
+    original = t.GetPosition()
+    angle = t.GetTextAngle()
+    for deg in (0,90):
+        t.SetTextAngle(p.EDA_ANGLE(deg,p.DEGREES_T))
+        a,c,d,e = bounds(t)
+        dx,dy = (d-a)/2,(e-c)/2
+        positions = [(x,y1-dy),(x,y2+dy),(x1-dx,y),(x2+dx,y)]
+        for px,py in positions:
+            t.SetPosition(v(px,py))
+            r = bounds(t)
+            if r[0]>LEFT+.3 and r[1]>TOP+.3 and r[2]<RIGHT-.3 and r[3]<BOTTOM-.3 and not any(overlap(r,o) for o in occupied):
+                occupied.append(r)
+                break
+        else:
+            continue
+        break
+    else:
+        t.SetLayer(p.B_Fab)
+        t.SetPosition(original)
+        t.SetTextAngle(angle)
 
 after = {f.GetReference(): {x.GetNumber(): x.GetNetname() for x in f.Pads() if x.GetNetname()}
          for f in b.GetFootprints()}
-assert before == after, 'Pad-to-net mapping changed'
+assert before == after, 'Unexpected pad-to-net mapping change'
 assert len(list(b.GetTracks())) == 0 and len(list(b.Zones())) == 0
+
+# Front controls. Display power and return run together through
+# the Seed pin-row gaps. Recheck these waypoints if the placement changes.
+def pad_at(ref, number):
+    pt = fps[ref].FindPadByNumber(str(number)).GetPosition()
+    return (p.ToMM(pt.x), p.ToMM(pt.y))
+
+def route(net, points, layer=p.F_Cu, width=.2):
+    for a,c in zip(points,points[1:]):
+        t = p.PCB_TRACK(b)
+        t.SetStart(v(*a)); t.SetEnd(v(*c)); t.SetLayer(layer)
+        t.SetWidth(p.FromMM(width)); t.SetNet(b.FindNet(net))
+        b.Add(t)
+
+route('OLED_SCL',[pad_at('J8',3),(65.27,43),(74,51.73),(74,85.18),pad_at('A1',12)])
+route('OLED_SDA',[pad_at('J8',4),(67.81,43),(75,50.19),(75,83.64),pad_at('A1',13)])
+route('+3.3V',[pad_at('J8',2),(62.73,47),(73,57.27),(73,102.07),
+               (81,110.07),(85,110.07),(86.27,108.8),(91.8,108.8),
+               (95.6,112.6),(95.6,114.4),pad_at('A1',38)],width=.3)
+route('GND',[pad_at('J8',1),(60.19,55),(66.5,61.31),pad_at('ENC1','S2'),
+             (70.6,78.1),(70.6,81),(70.6,102.21),(81,112.61),(85.5,112.61),
+             (88.01,110.1),(91.5,110.1),(94,112.6),(94,117.88),pad_at('A1',40)],width=.3)
+for pin,ref,net in [(3,'R81','OLED_SCL'),(4,'R82','OLED_SDA')]:
+    assert pad_at(ref,1)[1] < pad_at(ref,2)[1]
+    route(net, [pad_at('J8',pin), pad_at(ref,2)], p.B_Cu)
+route('+3.3V', [pad_at('J8',2), (62.73, pad_at('R81',1)[1]+2.54),
+                pad_at('R81',1), pad_at('R82',1)], p.B_Cu)
+route('ENC_A',[pad_at('A1',14),pad_at('R83',1)],p.B_Cu)
+route('ENC_B',[pad_at('A1',15),pad_at('R84',1)],p.B_Cu)
+
+# Encoder phases and two direct, active-low switch inputs.
+route(before['ENC1']['A'],[pad_at('ENC1','A'),(61.5,90),(63,91.5),
+                           (73.535,91.5),pad_at('R83',2)],p.B_Cu)
+route(before['ENC1']['B'],[pad_at('ENC1','B'),(69.06,85.94),pad_at('R84',2)],p.B_Cu)
+transition = (54.65,84.1)
+route('ENC_PUSH',[pad_at('ENC1','S1'),(58,74),(54.65,77.35),transition])
+via = p.PCB_VIA(b)
+via.SetPosition(v(*transition)); via.SetWidth(p.FromMM(.7)); via.SetDrill(p.FromMM(.3))
+via.SetLayerPair(p.F_Cu,p.B_Cu); via.SetNet(b.FindNet('ENC_PUSH')); b.Add(via)
+route('ENC_PUSH',[transition,(70.05,99.5),(74.27,103.72),pad_at('A1',8)],p.B_Cu)
+route('FUNCTION',[pad_at('SW1',1),pad_at('SW1',2),(69.5,105.9882),
+                  (69.5,108.62),pad_at('A1',1)])
+route('GND',[(57.4,81),(61.5,81),(64,83.5),pad_at('ENC1','C')])
+route('GND',[(70.6,81),(64,87.6),pad_at('ENC1','C')])
+route('GND',[pad_at('ENC1','C'),(64,92.2),(58,98.2),(58,105.5118),
+             pad_at('SW1',3),pad_at('SW1',4)])
 assert fps['A1'].GetLayer() == p.B_Cu
 assert all(fps[r].GetLayer()==p.F_Cu for r in front)
 assert all(fps[r].GetLayer()==p.B_Cu for r in rear)
-p.SaveBoard(str(ROOT/'MesoShatter.kicad_pcb'), b)
+# Do not overwrite the active project's settings with the pre-3U net classes.
+if not p.SaveBoard(str(ROOT/'MesoShatter.kicad_pcb'), b, True):  # aSkipSettings
+    raise RuntimeError('Failed to save the compact board')
 
 with (OUT/'placement.csv').open('w') as fh:
-    w=csv.writer(fh);w.writerow(['reference','value','side','x_mm','y_mm','angle_deg'])
+    w=csv.writer(fh,lineterminator='\n');w.writerow(['reference','value','side','x_mm','y_mm','angle_deg','dnp'])
     for ref,f in sorted(fps.items()):
         pos=f.GetPosition()
-        w.writerow([ref,f.GetValue(),f.GetLayerName(),p.ToMM(pos.x),p.ToMM(pos.y),f.GetOrientationDegrees()])
+        w.writerow([ref,f.GetValue(),f.GetLayerName(),p.ToMM(pos.x),p.ToMM(pos.y),f.GetOrientationDegrees(),f.IsDNP()])
 (OUT/'front-control-centres.json').write_text(json.dumps(front,indent=2))
 print('Placed %d footprints: %d front controls, %d rear components.'%(len(fps),len(front),len(rear)))
-print('Board 168 x 108 mm. All connected pad nets preserved. Obsolete routing removed.')
+print(f'Board {WIDTH} x {HEIGHT} mm. Only the display and navigation section are routed.')

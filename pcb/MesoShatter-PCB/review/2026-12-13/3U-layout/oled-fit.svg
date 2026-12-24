@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="68mm" viewBox="0 0 100 68">
+<g font-family="sans-serif" font-size="2.6" fill="#172331">
+<text x="5" y="6">SH1106 · front view · print at 100% (no scaling)</text>
+<g transform="translate(25 12)" fill="none" stroke="black" stroke-width="0.15">
+<rect x="-17.7" y="0" width="35.4" height="33.5"/>
+<circle cx="-15.2" cy="2.5" r="1.6"/>
+<circle cx="15.2" cy="2.5" r="1.6"/>
+<circle cx="-15.2" cy="31" r="1.6"/>
+<circle cx="15.2" cy="31" r="1.6"/>
+<circle cx="-3.81" cy="3.5" r=".5"/>
+<circle cx="-1.27" cy="3.5" r=".5"/>
+<circle cx="1.27" cy="3.5" r=".5"/>
+<circle cx="3.81" cy="3.5" r=".5"/>
+<rect x="-14.71" y="7.35" width="29.42" height="14.7" stroke="#345678"/>
+<rect x="-16.0" y="5.7" width="32" height="18" stroke="#c43c00"/>
+</g>
+<text x="47" y="15">1 → 4: GND  3V3  SCK  SDA</text>
+<text x="47" y="21">Header 3.5 mm from top</text>
+<text x="47" y="27">Check hole centres and pins.</text>
+<text x="47" y="33" fill="#345678">Blue: active pixels</text>
+<text x="47" y="39" fill="#c43c00">Orange: panel opening</text>
+<path d="M8 52v4m0-2h50m0-2v4" stroke="black" stroke-width=".2"/>
+<text x="61" y="55">50 mm scale check</text>
+<text x="5" y="63">Provisional fit only — verify with the actual module before fabrication.</text>
+</g></svg>
