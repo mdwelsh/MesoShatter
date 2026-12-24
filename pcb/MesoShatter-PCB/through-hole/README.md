@@ -10,6 +10,51 @@
 
 The workbook's **Order guide** covers shared Amazon packs, specialty suppliers, jack nuts and optional headers. “Search” links are not specific listings. The DigiKey import assumes individual components: remove any rows already covered by packs. It excludes the OLED, Seed3, pots, jacks, jack nuts, optional OLED pins and DNP pull-ups. Confirm stock, price, seller, mechanical fit and part numbers before checkout. The shopping files are a separate THT-A snapshot; regenerating `bom.csv` does not update them.
 
+### Check DigiKey stock from this repo
+
+From the **repository root**, install [uv](https://docs.astral.sh/uv/) and set `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` for an app subscribed to **production Product Search**. Export them or put literal `export NAME='value'` assignments in the ignored root `.envrc` (`chmod 600 .envrc`). The launcher reads just these two names without executing the file. No `direnv allow`, generic `CLIENT_SECRET`, extra `.env` or user login is required. Never commit credentials.
+
+```sh
+make digikey-check       # original 31 lines in bom-digikey.csv
+make digikey-alternates  # separate check with three explicit alternate parts
+```
+
+The second command uses Yageo MFR-25FTE52-100K and MFR-25FTE52-1K (cut tape instead of bulk) and TI TL072IP (industrial-temperature PDIP-8 instead of TL072CP). Review these choices before ordering. Neither command changes the BOM. Results appear in `build/digikey/bom-check.csv` or `bom-check-alternates.csv`. A corresponding `bom-upload*.csv` with exact DigiKey SKUs is generated **only when every line is priced and available**. The project [DigiKey skill](../../../.agents/skills/digikey/SKILL.md) uses that file to check the intended [MyLists](https://www.digikey.com/en/mylists/) changes. These local files disappear on a clean build. Prices are US standard price breaks, not a quote; they exclude taxes, shipping, optional parts and other suppliers. Marketplace offers and Digi-Reel fees are not used. Check stock again at checkout.
+
+Pi reads `.pi/mcp.json` from its starting directory. The repository root and `pcb/` each have a DigiKey configuration. Start Pi in either directory, review the project trust prompt, then use `/mcp` to check the connection. After saving trust, `pi mcp list` also works from that directory. Use `/reload` after configuration changes. For other clients, including shell-based agents, use the same server directly from the repository root:
+
+```sh
+uv run --script pcb/MesoShatter-PCB/scripts/digikey.py tools
+uv run --script pcb/MesoShatter-PCB/scripts/digikey.py call keyword_search '{"keywords":"TL072IP","limit":3}'
+uv run --script pcb/MesoShatter-PCB/scripts/digikey.py call get_product_pricing '{"product_number":"TL072IP","requested_quantity":3}'
+```
+
+The [launcher](../scripts/digikey.py) caches a [pinned upstream server](https://github.com/bengineer19/digikey_mcp/tree/b2e26b95a06c288c4ed7842ae77b97413e535058) in `build/digikey/`, verifies its SHA-256 before loading, and adapts its sandbox switch, ID logging, token renewal, slash-containing part numbers and pricing URL. Its nine tools use app-only OAuth for the catalog. They cannot modify lists, carts or orders.
+
+### Private MyLists sync through Pi
+
+Ask Pi to check or sync the **MesoShatter THT-A** list, saved as **meso-shatter.csv**. Use the API first; desktop browser editing is a separate fallback only on request. The [MyLists client](../scripts/digikey_lists.py) is separate from catalog MCP. DigiKey requires a production [MyLists subscription](https://developer.digikey.com/products/mylists/mylists) and [user consent](https://developer.digikey.com/tutorials-and-resources/oauth-20-3-legged-flow), not just app credentials. With permission, Pi runs [login](../scripts/digikey_auth.py) using the default browser on macOS. Approve access on DigiKey. A temporary HTTPS listener on 127.0.0.1 and ::1 receives the response, checks OAuth state, and closes automatically. No copying or pasting. Do not bypass certificate warnings or share callback addresses. Register exactly `https://localhost:18443/` including the slash (or configure a matching HTTPS localhost address with a non-privileged port using `DIGIKEY_REDIRECT_URI`). Rotating tokens live in macOS Keychain, not in the repo. Revoked or expired grants require renewed consent.
+
+**Mac setup:** Only when approved by the user, install `mkcert` and issue a localhost certificate outside the repository. The commands below use a dedicated CA and restrict user Keychain trust to TLS for localhost. Do not run `mkcert -install` in addition to this or share private keys. macOS may ask for confirmation. Only proceed if certificate verification succeeds.
+
+```sh
+brew install mkcert
+(
+  set -eu
+  umask 077
+  tls="$HOME/Library/Application Support/MesoShatter/DigiKey"
+  export CAROOT="$tls/ca"
+  mkdir -p "$CAROOT"
+  mkcert -cert-file "$tls/localhost.pem" -key-file "$tls/localhost-key.pem" localhost
+  security add-trusted-cert -r trustRoot -p ssl -s localhost -k "$HOME/Library/Keychains/login.keychain-db" "$CAROOT/rootCA.pem"
+  security verify-cert -L -p ssl -s localhost -c "$tls/localhost.pem"
+)
+```
+
+Run `uv run --script pcb/MesoShatter-PCB/scripts/digikey_auth.py login` from the repo root for consent, then `uv run --script pcb/MesoShatter-PCB/scripts/digikey_lists.py status` for a read-only check. To withdraw local certificate trust, run `security remove-trusted-cert "$HOME/Library/Application Support/MesoShatter/DigiKey/ca/rootCA.pem"`. This does not revoke the DigiKey user grant.
+
+The skill checks a recent (under 15 minutes) complete alternate quote, previews changes and writes only when requested. It verifies exact selected packaging SKUs, quantities and customer references on readback, not just parent SKUs. The plan can inspect non-private lists but writes require an editable private list. Unexpected lines and ambiguous matches block syncing. Review inactive quantities separately before checkout, even if part numbers match. It does not delete rows or place orders. MyLists writes are not atomic; rerun the read-only plan after an interruption.
+
 ## Before ordering
 
 1. Print **fit-1to1.pdf at 100%**, not “fit to page”. Check the 50 mm bar and both 108 mm edges. Compare real parts against the drill centres, particularly the encoder tabs, pots, jack lugs and header rows. Verify the [OLED template](../review/2026-12-13/3U-layout/oled-fit.svg): the actual Amazon board's dimensions are not confirmed. The layout assumes a centred header **3.5 mm down**, GND–3V3–SCL–SDA from the front, and mounting centres **30.4 × 28.5 mm**. Stop if they differ.

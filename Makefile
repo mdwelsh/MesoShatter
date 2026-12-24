@@ -54,3 +54,11 @@ $(BUILD_DIR)/$(TARGET).elf: $(LIBDAISY_DIR)/build/libdaisy.a
 
 $(LIBDAISY_DIR)/build/libdaisy.a:
 	$(MAKE) -C $(LIBDAISY_DIR) $(if $(GCC_PATH),GCC_PATH=$(GCC_PATH))
+
+# Read-only product checks. These never upload a list or modify the board BOM.
+DIGIKEY = uv run --script pcb/MesoShatter-PCB/scripts/digikey.py
+.PHONY: digikey-check digikey-alternates
+digikey-check:
+	$(DIGIKEY) bom
+digikey-alternates:
+	$(DIGIKEY) bom --alternates
