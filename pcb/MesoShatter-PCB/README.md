@@ -2,6 +2,10 @@
 
 **For the routed prototype, use [through-hole/](through-hole/README.md).** The 22 HP THT-A carrier is a four-layer, all-through-hole design for hand assembly. Check the [full-size fit sheet](through-hole/fit-1to1.pdf) before ordering the [prototype PCB](through-hole/fabrication/MesoShatter-THT-A-Gerbers.zip). It has not been built or bench-tested.
 
+## Alternative: HEX-A · 24 HP
+
+[HEX-A](trill-hex/README.md) is a separate routed through-hole design with an Adafruit 4313 color TFT, side-by-side push encoder and FUNCTION button, and an adhesive-mounted Bela Trill Hex. [Front render](trill-hex/faceplate-front.png) · [Angled render](trill-hex/faceplate-angle.png) · [1:1 fit check](trill-hex/panel-fit.pdf). Hardware review only: the THT-A Gerbers, OLED firmware and 22 HP faceplate do **not** apply.
+
 ## SMD source design (not for fabrication)
 
 The project in this parent directory is the **partially routed SMD placement draft**.
