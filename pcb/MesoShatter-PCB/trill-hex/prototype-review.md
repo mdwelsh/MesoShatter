@@ -17,8 +17,13 @@ signals measured, and no fabricator DFM completed. Do not substitute the
   No paste or panel machining data in the ZIP.
 - Use the separate **metric PTH and NPTH** files. 442 plated features
   including 85 tented 0.35 mm via drills and **18 plated routed slots**
-  (16 × 1.1 × 1.8 mm and 2 × 1.9 × 2.7 mm); four Ø2.7 mm non-plated
+  (16 × 1.2 × 1.8 mm and 2 × 1.9 × 2.7 mm); four Ø2.7 mm non-plated
   TFT mounts. Check the slot plating, drill sizes and layers in the fab viewer.
+  VR1–VR8 use **TT Electronics P0915N-FC15BR10K** (10 kΩ linear, 15 mm D shaft).
+  The project footprint uses plated slots on 9.50 mm centres per the
+  [P0915N drawing, p. 8](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Datasheet/P09x.pdf),
+  not the stock KiCad footprint's round tab holes. Confirm finished slot tolerance
+  with the fabricator and dry-fit the pots against the panel before soldering.
   Request electrical test. Use a standard four-layer stack with ground close
   to both outer signal layers; confirm copper weights and dielectric spacing.
 - Fresh KiCad ERC, zone-refilled DRC and parity check passed. The verifier

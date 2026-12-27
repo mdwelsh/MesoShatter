@@ -1,0 +1,30 @@
+#VRML V2.0 utf8
+# P0915N-FC15BR10K nominal envelope in mm; omits shaft flat, pins and nut.
+Transform {
+  scale 0.3937007874 0.3937007874 0.3937007874
+  children [
+    Transform {
+      translation -0.825 0 5
+      children [ Shape {
+        appearance Appearance { material DEF Body Material { diffuseColor 0.68 0.70 0.73 } }
+        geometry Box { size 11.35 10.7 10 }
+      } ]
+    }
+    Transform {
+      translation 0 0 12.5
+      rotation 1 0 0 1.570796327
+      children [ Shape {
+        appearance Appearance { material USE Body }
+        geometry Cylinder { radius 3.5 height 5 }
+      } ]
+    }
+    Transform {
+      translation 0 0 20
+      rotation 1 0 0 1.570796327
+      children [ Shape {
+        appearance Appearance { material Material { diffuseColor 0.48 0.50 0.52 } }
+        geometry Cylinder { radius 3 height 10 }
+      } ]
+    }
+  ]
+}

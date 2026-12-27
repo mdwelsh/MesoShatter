@@ -1,6 +1,6 @@
 side,quantity_to_fit,value_or_part,footprint,references
 front,1,PEC11R-4220F-S0024,PEC11R-4xxxF-Sxxxx,ENC1
-front,8,RD901F-40-15F-B10K-00D,Potentiometer_Alpha_RD901F-40-00D_Single_Vertical,VR1 VR2 VR3 VR4 VR5 VR6 VR7 VR8
+front,8,P0915N-FC15BR10K,Potentiometer_TT_P0915N_Slotted,VR1 VR2 VR3 VR4 VR5 VR6 VR7 VR8
 front,1,1x04 right-angle female socket,PinSocket_1x04_P2.54mm_Horizontal,J8
 front,1,Adafruit 4313 ST7789 EYESPI,TFT_Adafruit_4313_EYESPI,J9
 front,1,TL1105KF250Q,TL1105SPF250Q_SILK,SW1

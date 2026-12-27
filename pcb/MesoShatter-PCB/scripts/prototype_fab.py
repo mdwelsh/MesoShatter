@@ -61,7 +61,11 @@ def inspect(fab,xml,hex_a):
     assert all(o.aperture.diameter==hole_d for o in unplated)
     slots = collections.Counter((o.aperture.diameter,round(abs(o.y1-o.y2)+o.aperture.diameter,2))
                                 for o in plated if hasattr(o,'x1'))
-    assert slots=={(1.1,1.8):16,(1.9,2.7):2}
+    assert slots=={(1.2 if hex_a else 1.1,1.8):16,(1.9,2.7):2}
+    if hex_a:
+        # P0915N tabs flank each fixed shaft axis by 4.75 mm.
+        tabs = {position(o) for o in plated if hasattr(o,'x1') and o.aperture.diameter==1.2}
+        assert tabs=={(x+dx,y) for x in (90,106,122,138) for y in (-36,-54) for dx in (-4.75,4.75)}
     holes = {position(o):geometry(next(iter(o.to_primitives(unit=gn.MM)))) for o in plated+unplated}
     assert len(holes)==len(plated)+len(unplated)
     vias = {position(o) for o in plated if o.aperture.diameter==.35}
