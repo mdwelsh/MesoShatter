@@ -1,6 +1,6 @@
 # MesoShatter HEX-A · 24 HP
 
-**Routed hardware prototype, not a fabrication release.** Open [MesoShatter.kicad_pro](MesoShatter.kicad_pro) in KiCad 10. Keep the adjacent `../libs/` directory. This is a separate design, not an overlay on the 22 HP THT-A Gerbers. No physical build or firmware bring-up yet.
+**Routed hardware prototype.** [Verified prototype Gerbers and drills](fabrication/MesoShatter-HEX-A-Gerbers.zip) · [Fit, signal and power review](prototype-review.md). **Check physical fit before ordering.** Open [MesoShatter.kicad_pro](MesoShatter.kicad_pro) in KiCad 10. Keep the adjacent `../libs/` directory. This is a separate design, not an overlay on the 22 HP THT-A Gerbers. No physical build or firmware bring-up yet.
 
 [Front fit sheet (1:1 PDF)](panel-fit.pdf) · [Panel DXF](faceplate.dxf) · [Cut schedule](panel-cuts.csv) · [BOM](bom.csv) · [PCB front](pcb-front.png) · [PCB rear](pcb-rear.png)
 
@@ -55,9 +55,9 @@ The four Ø2.7 mm holes on 33.02 × 30.48 mm centers are **carrier only**. Trial
 
 The [THT-A assembly precautions](../through-hole/README.md#parts-and-assembly) for rail polarity, rear parts, Seed clearance and current-limited bring-up still apply. Do not reuse its placement map, DNP list or fabrication files. Use thin jack nuts in the Ø12 × 1 mm front recesses. The pots and jacks secure the carrier. Solder both encoder tabs; do not tighten a nut against the clearance hole. Verify push travel and SW1 projection (nominal 0.5 mm). Dry-fit the panel before soldering all controls.
 
-**Firmware is not included in this hardware change.** The existing compact firmware still probes an SH1106. Implement write-only SPI3 with software chip select, and independent I²C1 polling for Hex position and contact size outside the audio callback. Do not initialize SDMMC on those SPI3/control pins. Gate 1 retains D10. Start with a conservative SPI clock; scope edges on the assembled carrier, check the extra load on the Seed's 3.3 V rail, VIN and R5/R9 temperatures with the backlight on, and test audio noise and timing under simultaneous touch and display traffic.
+**Firmware:** run `make -j4 BOARD=hex` from the repository root, not `BOARD=compact` (SH1106). See [HEX-A controls and bring-up](../../../README.md#hex-a-performance-controls) for the SPI3 TFT, Trill Hex, audition, DAC outputs and ring modulation. The new image has not been bench-tested. Do not initialize SDMMC on those SPI3/control pins. Gate 1 retains D10. Start with a conservative SPI clock; scope edges on the assembled carrier, check the extra load on the Seed's 3.3 V rail, VIN and R5/R9 temperatures with the backlight on, and test audio noise and timing under simultaneous touch and display traffic.
 
-KiCad 10.0.9: [ERC](erc.json) and [DRC with schematic parity](drc.json) clean, no exclusions or unconnected items. 105 footprints, 80 connected nets including 66 ground pads. The geometry checks are 2D, not proof of stack height, cable fit or electrical performance. No manufacturing ZIP has been released.
+KiCad 10.0.9: [ERC](erc.json) and [DRC with schematic parity](drc.json) clean, no exclusions or unconnected items. 105 footprints, 80 connected nets including 66 ground pads. The geometry checks are 2D, not proof of stack height, cable fit or electrical performance. See the [prototype review](prototype-review.md) for the independent Gerber and drill checks and remaining bench tests.
 
 To check the saved project and regenerate the panel drawings on macOS (KiCad 10 and `rsvg-convert`), from this directory:
 

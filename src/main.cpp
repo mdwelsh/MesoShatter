@@ -4,7 +4,11 @@
 #else
 #include "eurorack_devkit.h"
 #endif
+#ifdef MESOSHATTER_HEX
+#include "hex_hardware.h"
+#else
 #include "dev/oled_sh1106.h"
+#endif
 #include "util/scopedirqblocker.h"
 
 using namespace daisy;
@@ -18,6 +22,9 @@ eurorack_devkit::Hardware hw;
 #endif
 mesoshatter::Instrument synth;
 bool clock_high = false;
+#ifdef MESOSHATTER_HEX
+mesoshatter::HexHardware hex;
+#else
 bool display_available = false;
 I2CHandle panel_bus;
 
@@ -102,13 +109,19 @@ void ShowBootScreen()
     display.Update();
 }
 
-void AudioCallback(AudioHandle::InputBuffer,
+#endif
+
+void AudioCallback(AudioHandle::InputBuffer in,
                    AudioHandle::OutputBuffer out,
                    size_t)
 {
     hw.UpdateAllControls();
     const bool clock = hw.gate_in2.State();
-#ifdef MESOSHATTER_COMPACT
+#ifdef MESOSHATTER_HEX
+    const bool function = hw.function.Pressed();
+    const bool toggle_channel = hex.controls.Push(function, hw.encoder_push.RisingEdge());
+    const auto page = hw.page;
+#elif defined(MESOSHATTER_COMPACT)
     const bool gate = hw.gate_in1.State();
     const bool toggle_channel = hw.encoder_push.RisingEdge();
     const auto page = hw.page;
@@ -122,10 +135,21 @@ void AudioCallback(AudioHandle::InputBuffer,
     float pots[8];
     for(int i = 0; i < 8; ++i)
         pots[i] = mesoshatter::Unit(hw.pot[i].Value());
-    const float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
+    float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
                         hw.cv[2].Value(), hw.cv[3].Value()};
+#ifdef MESOSHATTER_HEX
+    const bool gate = hex.performance.Tick(hex.touch.Tick(), function || hw.gate_in1.State(),
+                                           cv[2], cv[3]);
+    hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesoshatter::AxisDac(hex.performance.axis[0]));
+    hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesoshatter::AxisDac(hex.performance.axis[1]));
+#endif
     synth.Render(pots, cv, gate, toggle_channel, page, clock && !clock_high,
-                 [&](int ch, int i, float y) { out[ch][i] = y; });
+                 [&](int ch, int i, float y) {
+#ifdef MESOSHATTER_HEX
+                     y = hex.controls.Audio(y, in[ch][i]);
+#endif
+                     out[ch][i] = y;
+                 });
     clock_high = clock;
 
 #ifndef MESOSHATTER_COMPACT
@@ -147,6 +171,13 @@ int main(void)
     for(auto& cv : hw.cv)
         cv.SetSampleRate(control_rate);
 
+#ifdef MESOSHATTER_HEX
+    hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, mesoshatter::AxisDac(0));
+    hex.Init();
+    hw.seed.StartAudio(AudioCallback);
+    while(true)
+        hex.Service(synth.panel);
+#else
     hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, 0);
     ShowBootScreen();
     hw.seed.StartAudio(AudioCallback);
@@ -168,4 +199,5 @@ int main(void)
         }
         System::Delay(1);
     }
+#endif
 }

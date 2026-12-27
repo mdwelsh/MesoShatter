@@ -7,7 +7,7 @@ https://github.com/user-attachments/assets/916066d3-55ee-4650-920b-1290141d3f4a
 
 
 
-Synthesis and effects for the Daisy.Audio Seed3 Eurorack Dev Kit module.
+Synthesis and effects for the Daisy Seed3 Eurorack Dev Kit, THT-A and HEX-A carriers.
 
 ## Building
 
@@ -29,18 +29,71 @@ For the [compact 22 HP carrier](pcb/MesoShatter-PCB/README.md), use
 `make -j4 BOARD=compact`. The separate build in `build/compact/` uses direct
 GPIO controls instead of initializing the Dev Kit's MIDI, switches and LEDs.
 
+For the [24 HP HEX-A carrier](pcb/MesoShatter-PCB/trill-hex/README.md) use
+`make -j4 BOARD=hex`. This builds the ST7789 + Trill Hex firmware in
+`build/hex/`. Do **not** flash this image on the OLED carriers. Run
+`make test-hex` for native protocol, display and performance tests; this uses
+the libDaisy font data but requires neither a connected board nor the Rack SDK.
+
 ## Flashing
 
 For this module, flash over USB DFU using:
 
 ```sh
 make program-dfu               # Original Dev Kit
-make BOARD=compact program-dfu # Compact carrier only
+make BOARD=compact program-dfu # THT-A, OLED
+make BOARD=hex program-dfu     # HEX-A, color TFT + Trill Hex
 ```
 
 Use this command for future flashing, rather than ST-Link or `st-flash`.
 Put the module into DFU mode before running it. The command requires
 `dfu-util`.
+
+## HEX-A performance controls
+
+**Prototype firmware; not yet tested on a physical board.** Leave the Hex
+untouched during startup and sensor reconnection so it can take a baseline.
+Turn the encoder to change pages and press to switch L/R. Hold FUNCTION to
+audition. Gate 1, FUNCTION and touch are combined; releasing any one does not
+cut off another.
+
+- Touch near center for the base note. Move right for positive X, up for
+  positive Y. Contact size scales both axes; it isn't calibrated pressure.
+  X/Y add to CV3/CV4 before the per-channel modulation matrix, initially
+  Shape/Fold. Use one finger. Gestures don't overwrite stored settings.
+- **CV OUT 1/2** send smoothed touch X/Y alone. The U13 output stage is
+  unipolar: nominal 0–5 V with **2.5 V at center and after release**.
+  Rack uses ±5 V centered at zero for the same normalized gesture.
+- **Audio In L/R:** hold FUNCTION, then press the encoder to toggle stereo
+  ring modulation without changing edit channel. Look for **RM**. It starts
+  off because hardware has no jack-detect GPIO. With RM on, patch an audio
+  source into L (normalled to R) or both inputs; silence at the inputs mutes
+  the corresponding voices. Rack detects cables and enables each side
+  automatically. The scope is pre-multiplier in both versions.
+
+![HEX-A color firmware pages](pcb/MesoShatter-PCB/trill-hex/firmware-pages.png)
+
+Voice, Tone and Mod, rendered on the host with the firmware's RGB565 renderer.
+Rack and Seed share the layout in `src/ui/color_panel.h`, performance math
+in `src/dsp/performance.h`, and the instrument in `src/instrument.h`.
+Only the hardware uses `src/hex_hardware.h` and the ST7789/Trill transports.
+
+**Bring-up:** J9 uses write-only SPI3 on D2/D6 (SCK/MOSI), D3/D4 (CS/DC),
+mode 0 at nominal 3.125 MHz. Do not enable SDMMC. J8 uses I²C1 on
+D11/D12 (SCL/SDA), 100 kHz, address 0x40, 4.7 kΩ pull-ups.
+The [Rev C Trill protocol](https://bela.io/datasheets/trill_datasheet.pdf)
+requires firmware 3 or later here. The driver verifies type 5, selects
+12-bit centroid mode and requests a report roughly every 10 ms. On a bus
+error the touch gate drops and detection retries once a second. Duplicate
+or missing frames expire after 60 audio blocks (60 ms). The main loop
+sends at most one changed TFT row between checks, with interrupts enabled;
+50 ms is a minimum frame interval, not a guaranteed refresh rate. Only
+the snapshot and touch copies briefly mask interrupts.
+
+Check screen orientation, colors and active window, Hex direction and
+sensitivity, output bias and audio gain. Test under simultaneous touch,
+display and audio load. See the [prototype review](pcb/MesoShatter-PCB/trill-hex/prototype-review.md)
+for clearance, rail and signal checks before connecting hardware.
 
 ## Control pages
 
@@ -48,14 +101,14 @@ The firmware runs two independent instances of MesoTyphoon's Chaotic Pendulum
 oscillator, one on each audio output, with separate timbre settings. Their
 2x oversampling/decimators, DC blockers, and one shared ADSR run at the original
 32 kHz. Both outputs play simultaneously with independent pitch CVs and a
-shared gate. Animate detune can differ. Audio inputs are unused.
+shared gate. Animate detune can differ. Only HEX-A uses the audio inputs.
 
-**Compact carrier:** turn the encoder to cycle through Voice, Tone and Mod.
+**THT-A compact carrier:** turn the encoder to cycle through Voice, Tone and Mod.
 Press it to switch L/R editing. Gate 1 plays both voices. FUNCTION is read
 but has no assigned action, and there is no audition button.
 
 **Original Dev Kit:** SW3 picks the page and SW2 selects the channel. Switch
-positions and SW references below apply only to this board. On either board,
+positions and SW references below apply only to this board. On all boards,
 the ADSR is shared; the remaining sound controls are independent for L and R.
 
 | Page (Dev Kit SW3) | Pots 1–4 | Pots 5–8 |
@@ -80,7 +133,7 @@ or Dev Kit SW2 to select R; press again to return to L. Selecting a
 channel does not mute, reset, or retrigger either voice. Settings are retained
 in RAM until power-off, independently of the live CV inputs.
 
-A star means pickup is pending. Move the upper tick (pot) through the lower
+A star (OLED) or paired ticks (TFT) mean pickup is pending. Move the upper tick (pot) through the lower
 tick (stored value) to edit after changing pages, channels or slots. Meter fills
 include modulation. Slot selection is absolute and does not need pickup.
 
@@ -120,7 +173,7 @@ Dev Kit's nominal [-5 V to +5 V CV input range](https://github.com/daisyaudio/Se
 board tolerances may require pitch offset/scale calibration for accurate tuning.
 On the Dev Kit, LED1 is green while gated and off otherwise. LED2 is no
 longer driven by the firmware because D11 is used for the OLED clock.
-SW4, MIDI and the CV outputs are unused (CV outputs are initialized to zero).
+SW4 and MIDI are unused. The Dev Kit and THT-A initialize both CV outputs to zero.
 
 To play, select Voice, set attack and decay low, sustain high, release low,
 Chaos and Fold low, and Animate at noon. Patch pitch into CV1 for L and CV2
@@ -129,7 +182,7 @@ for R, and a sequencer's gate into Gate 1. On a Dev Kit you can also hold SW1.
 The ported DSP lives in `src/dsp/` and retains MesoTyphoon's MIT license in
 `src/dsp/LICENSE.MesoTyphoon`.
 
-## OLED panel installation
+## OLED panel installation (Dev Kit and THT-A only)
 
 ![OLED Panel Front](oled-front.jpg)
 

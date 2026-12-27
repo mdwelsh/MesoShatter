@@ -1,8 +1,9 @@
-"""Export and cross-check THT-A with KiCad CLI 10, gerbonara 1.5, shapely 2.2.
+"""Export and cross-check THT-A (default) or HEX-A (--hex) with KiCad CLI 10, gerbonara 1.5, shapely 2.2.
 
 Run with normal Python, not KiCad's. Refuse to package stale/failed checks.
 This tests KiCad's specific X2, all-positive copper plots, not arbitrary Gerbers.
 """
+import argparse
 import collections
 import hashlib
 import json
@@ -18,16 +19,11 @@ import gerbonara as gn
 from gerbonara import graphic_primitives as gp
 import shapely as sh
 
-ROOT = Path(__file__).resolve().parents[1] / 'through-hole'
+BASE = Path(__file__).resolve().parents[1]
 K = os.getenv('KICAD_CLI') or shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 PCB = 'MesoShatter.kicad_pcb'
 SCH = 'MesoShatter.kicad_sch'
 LAYERS = 'F.Cu,In1.Cu,In2.Cu,B.Cu,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
-NAME = 'MesoShatter-THT-A'
-
-
-def run(*args):
-    subprocess.run([K,*args],cwd=ROOT,check=True)
 
 
 def geometry(primitive):
@@ -51,23 +47,25 @@ def position(obj):
     return round((obj.x1+obj.x2)/2,3),round((obj.y1+obj.y2)/2,3)
 
 
-def inspect(fab,xml):
+def inspect(fab,xml,hex_a):
+    left = 30 if hex_a else 40
+    mount_x, mount_y, hole_d = ((38.99,72.01),(-26.26,-56.74),2.7) if hex_a else ((48.8,79.2),(-34,-62.5),3.2)
     plots = {file.suffix:gn.GerberFile.open(file) for file in fab.glob('*.g*') if file.suffix!='.gbrjob'}
     assert set(plots)=={'.gtl','.g1','.g2','.gbl','.gto','.gbo','.gts','.gbs','.gm1'}
     profile = sh.polygonize([sh.LineString([(o.x1,o.y1),(o.x2,o.y2)]) for o in plots['.gm1'].objects])
-    assert len(plots['.gm1'].objects)==4 and sh.equals(profile,sh.box(40,-128,148,-20))
+    assert len(plots['.gm1'].objects)==4 and sh.equals(profile,sh.box(left,-128,148,-20))
     plated = gn.ExcellonFile.open(fab/'MesoShatter-PTH.drl').objects
     unplated = gn.ExcellonFile.open(fab/'MesoShatter-NPTH.drl').objects
-    assert len(plated)==401 and len(unplated)==4
-    assert {position(o) for o in unplated}=={(x,y) for x in (48.8,79.2) for y in (-34,-62.5)}
-    assert all(o.aperture.diameter==3.2 for o in unplated)
+    assert len(plated)==(442 if hex_a else 401) and len(unplated)==4
+    assert {position(o) for o in unplated}=={(x,y) for x in mount_x for y in mount_y}
+    assert all(o.aperture.diameter==hole_d for o in unplated)
     slots = collections.Counter((o.aperture.diameter,round(abs(o.y1-o.y2)+o.aperture.diameter,2))
                                 for o in plated if hasattr(o,'x1'))
     assert slots=={(1.1,1.8):16,(1.9,2.7):2}
     holes = {position(o):geometry(next(iter(o.to_primitives(unit=gn.MM)))) for o in plated+unplated}
-    assert len(holes)==405
+    assert len(holes)==len(plated)+len(unplated)
     vias = {position(o) for o in plated if o.aperture.diameter==.35}
-    assert len(vias)==55
+    assert len(vias)==(85 if hex_a else 55)
     for side in ('.gts','.gbs'):
         assert {position(o) for o in plots[side].objects}==holes.keys()-vias
     for side in ('.gto','.gbo'):
@@ -92,7 +90,7 @@ def inspect(fab,xml):
         else:
             assert xy in vias and net
         nets[xy] = net if net and net!='N/C' else str(xy)
-    assert pins==set(schematic) and len(pins)==328
+    assert pins==set(schematic) and len(pins)==(339 if hex_a else 328)
     parent = {xy:xy for xy in flashes}
     def root(xy):
         while parent[xy]!=xy:
@@ -101,7 +99,7 @@ def inspect(fab,xml):
     drill = sh.union_all(list(holes.values()))
     for ext in ('.gtl','.g1','.g2','.gbl'):
         copper = sh.union_all([geometry(p) for o in plots[ext].objects for p in o.to_primitives()])
-        assert sh.box(40.44,-127.56,147.56,-20.44).covers(copper),ext
+        assert sh.box(left+.44,-127.56,147.56,-20.44).covers(copper),ext
         for xy in holes.keys()-flashes.keys():
             assert not copper.intersects(holes[xy]),(ext,xy)
         for xy in flashes:
@@ -125,6 +123,16 @@ def inspect(fab,xml):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hex',action='store_true',help='use the 24 HP HEX-A project instead of THT-A')
+    hex_a = parser.parse_args().hex
+    revision = 'HEX-A' if hex_a else 'THT-A'
+    name = 'MesoShatter-' + revision
+    root = BASE / ('trill-hex' if hex_a else 'through-hole')
+
+    def run(*args):
+        subprocess.run([K,*args],cwd=root,check=True)
+
     if not __debug__:
         raise RuntimeError('Assertions are required')
     with tempfile.TemporaryDirectory() as temp:
@@ -139,20 +147,20 @@ def main():
             '--excellon-separate-th','--generate-report','--report-path',tmp/'drills.txt','-o',str(fab)+'/',PCB)
         job = json.loads((fab/'MesoShatter-job.gbrjob').read_text())
         spec = job['GeneralSpecs']
-        assert spec['LayerNumber']==4 and spec['BoardThickness']==1.6 and spec['ProjectId']['Revision']=='THT-A'
+        assert spec['LayerNumber']==4 and spec['BoardThickness']==1.6 and spec['ProjectId']['Revision']==revision
         files = sorted(fab.glob('*.drl'))+[fab/a['Path'] for a in job['FilesAttributes']]
         assert len(files)==len(set(files))==11
-        inspect(fab,tmp/'nets.xml')
-        run('pcb','export','ipcd356','-o',tmp/(NAME+'.d356'),PCB)
-        archive = tmp/(NAME+'-Gerbers.zip')
+        inspect(fab,tmp/'nets.xml',hex_a)
+        run('pcb','export','ipcd356','-o',tmp/(name+'.d356'),PCB)
+        archive = tmp/(name+'-Gerbers.zip')
         with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
             for file in files:
                 z.write(file,file.name)
         with zipfile.ZipFile(archive) as z:
             assert z.testzip() is None
-        out = ROOT/'fabrication'
+        out = root/'fabrication'
         out.mkdir(exist_ok=True)
-        for file in [archive,tmp/'drills.txt',tmp/(NAME+'.d356')]:
+        for file in [archive,tmp/'drills.txt',tmp/(name+'.d356')]:
             shutil.copyfile(file,out/file.name)
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         (out/'SHA256SUMS').write_text(f'{digest}  {archive.name}\n')

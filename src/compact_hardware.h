@@ -56,7 +56,7 @@ struct CompactHardware
         for(auto& p : pot) p.Process();
         for(auto& c : cv) c.Process();
         encoder_push.Debounce();
-        function.Debounce(); // Reserved for future assignments; never gates audio.
+        function.Debounce(); // Only HEX-A assigns this to audition.
         page = TurnPage(page, encoder.Sample(phase_a.Read(), phase_b.Read()));
     }
 };

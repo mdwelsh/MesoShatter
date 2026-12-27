@@ -19,6 +19,8 @@ OUT = Path(__file__).resolve().parents[1] / 'trill-hex'
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 width, samples = (int(a) for a in args[:2]) if args else (2000, 24)
 angle = 'angle' in args
+# Optional orthographic Rack skin. Pointers and display are live Rack widgets.
+rack_path = Path(args[3]).resolve() if args[2:3] == ['rack'] else None
 W, H = 121.58, 128.5
 with (OUT / 'panel-cuts.csv').open() as file:
     cuts = {row['ref']: row for row in csv.DictReader(file)}
@@ -126,7 +128,7 @@ scene.cycles.max_bounces = 5
 scene.cycles.diffuse_bounces = 2
 scene.cycles.glossy_bounces = 3
 scene.render.resolution_x = width
-scene.render.resolution_y = round(width * (1 if angle else 1.05))
+scene.render.resolution_y = round(width * (H / W if rack_path else 1 if angle else 1.05))
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'Standard'
@@ -289,7 +291,7 @@ def knob(x,y,r,theta=None):
     disc('Crown',x,y,h-.44,r-.32,.44,cap,.095)
     for d in [.53,.64]:
         turned('Turned groove',x,y,[(r-d,h+.003),(r-d-.03,h+.014),(r-d-.062,h+.003)],black)
-    if theta is not None:
+    if theta is not None and not rack_path:
         a = math.radians(theta)
         mark = box('Pointer',x+3.14*sin(a),y-3.14*cos(a),h+.036,.56,3.44,.065,label,.028)
         mark.rotation_euler.z = -a
@@ -328,7 +330,7 @@ for ref in cuts:
         disc('Function',x,y,-2,1.85,2.5,button,.25)
     elif ref=='J9':
         box('Display bezel',x,y,-5,29,29,1.6,plastic,.16)
-        box('240 x 240',x,y,-4.14,23.4,23.4,.16,glass,.065)
+        box('240 x 240',x,y,-4.14,23.4,23.4,.16,void if rack_path else glass,.065)
 
 # Rev C outline: 2.54 mm corner radii and the characteristic field of small vias.
 x,y = xy('HEX_RELIEF')
@@ -382,6 +384,9 @@ if angle:
     z = (cam.location-Vector((0,0,3))).normalized()
     x = Vector((0,1,0)).cross(z).normalized()
     cam.rotation_euler = (Matrix([x,z.cross(x),z]).transposed() @ Matrix.Rotation(.135,3,'Z')).to_euler()
+if rack_path:
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = H
 scene.camera = cam
-scene.render.filepath = str(OUT / ('faceplate-angle.png' if angle else 'faceplate-front.png'))
+scene.render.filepath = str(rack_path or OUT / ('faceplate-angle.png' if angle else 'faceplate-front.png'))
 bpy.ops.render.render(write_still=True)
