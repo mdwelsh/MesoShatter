@@ -66,14 +66,43 @@ class TrillBus {
     daisy::I2CHandle bus_;
 };
 
+// The normal USB DFU build executes entirely from internal flash. Do not
+// switch QSPI out of memory-mapped mode on an external bootloader build.
+struct SeedFlash {
+    daisy::QSPIHandle* chip = nullptr;
+    bool Ready() const {
+        using namespace daisy;
+        return System::GetProgramMemoryRegion() == System::MemoryRegion::INTERNAL_FLASH
+            && chip->GetStatus() == QSPIHandle::Status::GOOD;
+    }
+    const uint8_t* Data(uint32_t addr) const {
+        return static_cast<const uint8_t*>(chip->GetData(addr));
+    }
+    bool Erase(uint32_t addr) {
+        return chip->EraseSector(addr) == daisy::QSPIHandle::Result::OK;
+    }
+    bool Program(uint32_t addr, uint8_t* bytes, unsigned count) {
+        if (chip->WritePage(addr, count, bytes) != daisy::QSPIHandle::Result::OK) return false;
+        dsy_dma_invalidate_cache_for_buffer(static_cast<uint8_t*>(chip->GetData(addr)), 256);
+        return true;
+    }
+};
+
 // Static storage: the two display buffers belong in AXI SRAM, not on the stack.
 class HexHardware {
   public:
     HexControls controls;
-    Performance performance;
     TouchLatch touch;
 
-    void Init() {
+    void Init(daisy::QSPIHandle& chip) {
+        flash_.chip = &chip;
+        Sound sound;
+        for (unsigned i = 0; i < HexStorage::slots; ++i) {
+            if (HexStorage::Load(flash_, i, sound)) {
+                controls.menu.occupied |= 1u << i;
+                controls.menu.names[i] = sound.name;
+            }
+        }
         display_ = spi_.Init() && tft_.Init(spi_);
         i2cReady_ = i2c_.Init();
         sensor_ = i2cReady_ && trill_.Init(i2c_);
@@ -82,7 +111,8 @@ class HexHardware {
 
     // Main loop only. At 100 kHz a touch report takes ~3 ms. Service it
     // between rows, even during a cold repaint or a complete page change.
-    void Service(const PanelState& panel) {
+    void Service(PanelState& panel, ChannelSettings& banks) {
+        ServicePresets(panel, banks);
         using namespace daisy;
         const uint32_t now = System::GetNow();
         if (i2cReady_ && now - lastRead_ >= (sensor_ ? 10u : 1000u)) {
@@ -103,12 +133,14 @@ class HexHardware {
             lastDraw_ = now;
             PanelState copy;
             bool ring;
+            HexMenu menu;
             {
                 ScopedIrqBlocker lock;
                 copy = panel;
                 ring = controls.ring;
+                menu = controls.menu;
             }
-            tft_.Draw(copy, ring);
+            tft_.Draw(copy, ring, &menu);
         }
         if (display_ && tft_.Busy())
             display_ = tft_.Update(spi_);
@@ -116,6 +148,40 @@ class HexHardware {
             System::Delay(1);
     }
   private:
+    SeedFlash flash_;
+    void ServicePresets(PanelState& panel, ChannelSettings& banks) {
+        using namespace daisy;
+        auto& menu = controls.menu;
+        HexMenu request;
+        Sound sound;
+        {
+            ScopedIrqBlocker lock;
+            if (menu.pending == HexMenu::Idle) return;
+            request = menu;
+            sound.patch = banks.State();
+            sound.mode = banks.Mode();
+            sound.page = menu.page;
+            sound.name = menu.edit;
+        }
+        // Only the foreground touches the flash; the audio ISR continues to run.
+        const auto action = request.pending;
+        bool ok = true;
+        if (!display_) {
+            ok = false; // Never perform blind flash writes after a display failure.
+        } else if (action == HexMenu::LoadFactory) {
+            factory::Load(request.group*3 + request.row, sound.patch);
+            sound.mode = 0;
+            sound.page = Voice;
+        } else if (action == HexMenu::LoadUser) {
+            ok = HexStorage::Load(flash_, request.slot, sound);
+        } else {
+            ok = HexStorage::Save(flash_, request.slot, sound, action == HexMenu::Replace);
+        }
+        ScopedIrqBlocker lock;
+        if (ok && (action == HexMenu::LoadFactory || action == HexMenu::LoadUser))
+            controls.Load(sound, banks, panel.gesture);
+        menu.Complete(ok);
+    }
     using Sensor = TrillHex<TrillBus>;
     TrillBus i2c_;
     Sensor trill_;

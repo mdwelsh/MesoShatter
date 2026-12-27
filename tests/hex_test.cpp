@@ -1,5 +1,6 @@
 // Host tests: no board, hardware abstraction layer or Rack SDK required.
 #include "trill_hex.h"
+#include "instrument.h"
 #include "dsp/modulation.h"
 #include "ui/hex_tft.h"
 #include <cassert>
@@ -131,14 +132,147 @@ void TestPerformance() {
     for (int i = 0; i < 70; ++i) assert(!p.Track({}, false, g));
     assert(g.x == 0 && g.y == 0 && p.Track({}, true, g));
     HexControls controls;
-    assert(controls.Push(false, true) && !controls.ring);
+    ChannelSettings banks;
+    auto press = [&](bool function, bool encoder) {
+        return controls.Tick(banks, g, {}, false, function, encoder, 0);
+    };
+    assert(!press(true, false) && !press(false, false) && banks.Mode() == 1);
+    for (int i = 1; i < 350; ++i) assert(!press(true, false));
+    assert(press(true, false) && !press(false, false) && banks.Mode() == 1);
     assert(controls.Audio(.6f, 0) == .6f);
-    assert(!controls.Push(true, true) && controls.ring);
+    assert(!press(true, true) && controls.ring);
     assert(controls.Audio(.6f, 0) == 0);
     assert(std::abs(controls.Audio(.5f, -.5f/1.8f) - .5f) < .00001f);
     assert(controls.Audio(.9f, 1) == -1);
-    assert(!controls.Push(true, false) && controls.ring);
-    assert(!controls.Push(true, true) && !controls.ring);
+    assert(!press(false, false) && controls.ring && banks.Mode() == 1);
+    assert(!press(true, true) && !controls.ring);
+    assert(controls.menu.screen == HexMenu::Closed);
+}
+
+void TestStickyEditing() {
+    Instrument synth;
+    HexControls ctl;
+    float pots[] = {.06f,.2f,.8f,.18f,.25f,.3f,.2f,.5f};
+    float cv[] = {0,0,.1f,0};
+    auto& b = synth.banks;
+    auto tick = [&](Contact c, bool fn = false) {
+        const bool gate = ctl.Tick(b, synth.panel.gesture, c, false, fn, false, 0);
+        synth.Render(pots, cv, gate, false, ctl.menu.page, false, [](int,int,float){});
+    };
+    auto tap = [&] { tick({}, true); tick({}); };
+    auto slide = [&](Contact c) { for (int i = 0; i < 70; ++i) tick(c); };
+    tick({});
+    slide({.28f,0,1});
+    assert(synth.panel.gesture.channels == 1 && synth.panel.gate);
+    assert(std::abs(synth.panel.controls[5] - .65f) < .001f);
+    tick({});
+    assert(!synth.panel.gate && synth.panel.pickup[5]);
+    assert(std::abs(b.Value(0, Shape) - .55f) < .001f && b.Value(1, Shape) == .7f);
+    tick({0,0,1}); // immediate retouch can't apply the old CV tail a second time
+    tap();
+    assert(b.Mode() == 1);
+    slide({-.28f,0,1});
+    assert(synth.panel.gesture.channels == 2);
+    tick({});
+    assert(std::abs(b.Value(1, Shape) - .45f) < .001f);
+    tap();
+    assert(synth.panel.both && b.Mode() == 2);
+    pots[4] += .001f;
+    tick({});
+    assert(b.Value(1, Chaos) == .8f);
+    pots[4] = .4f;
+    tick({});
+    assert(b.Value(1, Chaos) == .4f && b.Value(0, Chaos) == .4f);
+    slide({0,.52f,1});
+    assert(synth.panel.gesture.channels == 3);
+    slide({});
+    assert(ctl.performance.axis[1] == 0);
+    for (int i : {0,1}) assert(std::abs(b.Value(i, Chaos) - .65f) < .001f);
+    ctl.menu.page = Tone;
+    pots[2] = 0;
+    tick({});
+    pots[2] = .21f;
+    tick({});
+    assert(b.Value(0, Sub1) == .21f && b.Value(1, Sub1) == .21f);
+    ctl.menu.page = Mod;
+    pots[4] = 0; pots[7] = 1;
+    tick({});
+    pots[7] = .3f;
+    tick({});
+    tap();
+    assert(b.Mode() == 0);
+    pots[7] = .8f;
+    tick({});
+    assert(b.State().channels[1].routes[0].depth == .3f);
+}
+
+struct FakeFlash {
+    std::vector<uint8_t> bytes = std::vector<uint8_t>(HexStorage::slots*2*4096, 255);
+    bool fail = false;
+    int erases = 0;
+    bool Ready() const { return true; }
+    uint8_t* Data(uint32_t addr) {
+        assert(addr >= HexStorage::base && addr < 0x800000 && addr % 256 == 0);
+        return &bytes[addr-HexStorage::base];
+    }
+    bool Erase(uint32_t addr) { ++erases; std::memset(Data(addr), 255, 4096); return true; }
+    bool Program(uint32_t addr, uint8_t* data, unsigned count) {
+        assert(count <= 256);
+        std::memcpy(Data(addr), data, fail ? count/2 : count);
+        return true; // verification must catch incomplete writes
+    }
+};
+
+void TestPresets() {
+    FakeFlash flash;
+    HexMenu menu;
+    auto click = [&] { menu.Tick(0, true); };
+    click(); click(); // Factory
+    assert(menu.screen == HexMenu::Groups);
+    for (unsigned i = 0; i < 18; ++i) {
+        Sound s, out;
+        factory::Load(i, s.patch);
+        std::strcpy(s.name.text, "GLASS");
+        s.mode = i%3;
+        s.page = Page(i%3);
+        assert(!HexStorage::Load(flash,i,out));
+        assert(HexStorage::Save(flash,i,s,false));
+        assert(!HexStorage::Save(flash,i,s,false));
+        assert(HexStorage::Load(flash,i,out));
+        assert(out.mode == s.mode && out.page == s.page && !std::strcmp(out.name.text, "GLASS"));
+        assert(!std::memcmp(&out.patch,&s.patch,sizeof(Patch)));
+    }
+    menu.Tick(-1,false); click(); // Back
+    menu.Tick(1,false); menu.Tick(1,false); click(); click();
+    assert(menu.screen == HexMenu::Name);
+    menu.Tick(1, false); click(); // A
+    menu.Tick(1, false); click(); // B
+    menu.Tick(-1,false); menu.Tick(-1,false); click(); // SAVE
+    assert(menu.pending == HexMenu::WriteNew && menu.slot == 0);
+    menu.Complete(true);
+    click(); menu.Tick(-1,false); menu.Tick(-1,false); click();
+    assert(menu.screen == HexMenu::Save && menu.row == 1);
+    menu.Tick(-1,false); click();
+    assert(menu.screen == HexMenu::Name && !std::strcmp(menu.edit.text, "AB"));
+    click();
+    assert(menu.screen == HexMenu::Confirm && menu.pending == HexMenu::Idle);
+    click(); // Cancel
+    assert(menu.screen == HexMenu::Save);
+    click(); click(); menu.Tick(1,false); click();
+    assert(menu.pending == HexMenu::Replace);
+    Sound s, out;
+    assert(HexStorage::Save(flash,0,s,true));
+    assert(flash.erases == 0);
+    s.patch.adsr[0] = .95f;
+    flash.fail = true;
+    assert(!HexStorage::Save(flash,0,s,true) && flash.erases == 1);
+    assert(HexStorage::Load(flash,0,out) && out.patch.adsr[0] == .06f);
+    flash.fail = false;
+    assert(HexStorage::Save(flash,0,s,true) && flash.erases == 2);
+    assert(HexStorage::Load(flash,0,out) && out.patch.adsr[0] == .95f);
+    flash.bytes[31*8192+512] = 0;
+    assert(!HexStorage::Save(flash,31,s,false) && flash.erases == 2);
+    assert(!HexStorage::Save(flash,32,s,false));
 }
 
 // Reconstruct the display RAM from ST7789 commands, not from the backbuffer.
@@ -227,6 +361,18 @@ void TestTft() {
     panel.gesture = {};
     frame(true);
     assert(spi.bytes > 0);
+    HexMenu menu;
+    for (auto state : {HexMenu::Root, HexMenu::Groups, HexMenu::Sounds, HexMenu::User,
+                       HexMenu::Save, HexMenu::Confirm, HexMenu::Name}) {
+        menu.Show(state);
+        for (unsigned i = 0; i < menu.Count(); ++i) {
+            menu.row = i;
+            menu.Draw(reference);
+        }
+        screen.Draw(panel, false, &menu);
+        while (screen.Busy()) assert(screen.Update(spi));
+        assert(!std::memcmp(reference.pixels, spi.pixels, sizeof(spi.pixels)));
+    }
     spi.fail = true;
     screen.Draw(panel, false);
     assert(!screen.Update(spi));
@@ -236,6 +382,8 @@ int main() {
     TestTrill();
     TestHexSides();
     TestPerformance();
+    TestStickyEditing();
+    TestPresets();
     TestTft();
-    std::puts("PASS: Hex protocol, stale contact, modulation, DAC, ring, ST7789 and dirty rows");
+    std::puts("PASS: Hex protocol, sticky editing, presets, flash recovery, DAC, ring, ST7789 and dirty rows");
 }

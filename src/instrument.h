@@ -28,6 +28,7 @@ class Instrument {
         panel.page = page;
         panel.clockPeriod = clock_.Period();
         panel.selected_channel = banks.Selected();
+        panel.both = banks.Mode() == 2;
         panel.gate = gate;
         for (int i = 0; i < 8; ++i) {
             panel.knobs[i] = pots[i];
@@ -41,7 +42,9 @@ class Instrument {
             const float pitch = std::max(-48.f, std::min(48.f, cv[i]));
             const float lfo = lfos_[i].Tick(ch.values, clockEdge, clock_.Period());
             float values[Controls];
-            Modulate(ch, cv[2], cv[3], lfo, envelope_.Level(), pitch, values, panel.gesture.offsets);
+            const auto& g = panel.gesture;
+            Modulate(ch, cv[2], cv[3], lfo, envelope_.Level(), pitch, values,
+                     (g.channels & (1u << i)) ? g.offsets : VoiceOffsets{});
             voices_[i].Configure(pitch, values);
             if (i != panel.selected_channel) continue;
             panel.pitch = pitch;

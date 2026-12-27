@@ -12,7 +12,8 @@ void DrawColorPanel(Canvas& d, const PanelState& panel, bool ring = false) {
     d.Rect(0, 0, 240, 240, dark);
     if (panel.gesture.ticks) {
         hexview::Draw(d, panel);
-        if (ring) d.Label(12, 10, "RM", 12, orange);
+        d.Label(18, 9, panel.both ? "BOTH" : panel.selected_channel ? "R" : "L", 12, ink);
+        if (ring) d.Label(226, 10, "RM", 12, orange);
         return;
     }
     static const char* const titles[] = {"VOICE", "TONE", "MOD"};
@@ -20,9 +21,14 @@ void DrawColorPanel(Canvas& d, const PanelState& panel, bool ring = false) {
     const int note = 48 + int(std::round(panel.pitch));
     char line[48];
     std::snprintf(line, sizeof(line), "%s%d", notes[note % 12], note / 12);
-    d.Rect(6 + 32 * panel.selected_channel, 7, 30, 26, mint);
-    d.Label(21, 21, "L", 22, panel.selected_channel ? ink : dark);
-    d.Label(53, 21, "R", 22, panel.selected_channel ? dark : ink);
+    if (panel.both) {
+        d.Rect(6, 7, 62, 26, mint);
+        d.Label(37, 21, "BOTH", 22, dark);
+    } else {
+        d.Rect(6 + 32 * panel.selected_channel, 7, 30, 26, mint);
+        d.Label(21, 21, "L", 22, panel.selected_channel ? ink : dark);
+        d.Label(53, 21, "R", 22, panel.selected_channel ? dark : ink);
+    }
     d.Label(121, 21, titles[panel.page], 22, ink);
     d.Label(207, 21, line, 22, mint);
     if (ring) d.Label(171, 21, "RM", 12, orange);

@@ -15,6 +15,8 @@ struct CompactHardware
     daisy::GPIO phase_a, phase_b;
     DetentDecoder encoder;
     Page page = Voice;
+    int turn = 0;
+    bool function_down = false;
 
     void Init()
     {
@@ -56,8 +58,13 @@ struct CompactHardware
         for(auto& p : pot) p.Process();
         for(auto& c : cv) c.Process();
         encoder_push.Debounce();
-        function.Debounce(); // Only HEX-A assigns this to audition.
-        page = TurnPage(page, encoder.Sample(phase_a.Read(), phase_b.Read()));
+        function.Debounce();
+        if (function.RisingEdge() || function.Pressed()) function_down = true;
+        if (function.FallingEdge()) function_down = false;
+        turn = encoder.Sample(phase_a.Read(), phase_b.Read());
+#ifndef MESOSHATTER_HEX
+        page = TurnPage(page, turn);
+#endif
     }
 };
 } // namespace mesoshatter

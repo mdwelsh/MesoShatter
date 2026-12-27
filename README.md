@@ -53,12 +53,14 @@ Put the module into DFU mode before running it. The command requires
 
 **Prototype firmware; not yet tested on a physical board.** Leave the Hex
 untouched during startup and sensor reconnection so it can take a baseline.
-Turn the encoder to change pages and press to switch L/R. Hold FUNCTION to
-audition. Gate 1, FUNCTION and touch are combined; releasing any one does not
-cut off another.
+Turn the encoder to change pages. Click it to browse presets. Tap **FUNCTION**
+to cycle **L → R → BOTH**. In BOTH, pickup follows L and only the controls
+you move are linked; ADSR is always shared. Hold FUNCTION for 350 ms to
+audition instead of switching channels. Gate 1, audition and touch are
+combined; releasing any one does not cut off another.
 
 - Touch near the center for the base note, then slide toward a **side midpoint**
-  to change one parameter on both voices. Opposite sides reverse the change:
+  to change one parameter on the selected voice(s). Opposite sides reverse the change:
 
   | Parameter | Decrease | Increase |
   | --- | --- | --- |
@@ -68,7 +70,8 @@ cut off another.
 
   Corners blend the two neighboring sides equally. Distance and contact size
   scale the change (not calibrated pressure). Use one finger. The inner 4%
-  of the size-scaled radius is neutral. Lift to return to the patch. Offsets
+  of the size-scaled radius is neutral. **Lift to keep the edit** relative to
+  each selected voice. Let the meters settle at center before lifting to cancel. Offsets
   sum with the matrix before clipping; CV3/CV4 keep their own routes. For
   both directions to be audible, start the three Voice knobs near halfway.
   Rack uses the same mapping, with Shift for a lighter touch.
@@ -93,6 +96,29 @@ Rack and Seed share the layout in `src/ui/color_panel.h`, performance math
 in `src/dsp/performance.h`, and the instrument in `src/instrument.h`.
 Only the hardware uses `src/hex_hardware.h` and the ST7789/Trill transports.
 
+### HEX-A presets
+
+Turn to highlight and click to select. Lists wrap; turn left from the first
+item for Back or Exit. **Factory** has 18 sounds in six categories. Loading
+a factory sound opens Voice in L. **User** recalls both voices, shared ADSR,
+modulation routes, page and edit mode. Ring input enable stays independent.
+
+**Save as new** starts on the first empty slot. Click a slot, then click
+SAVE for a numbered sound, or turn right and click letters to append a name
+(up to 12 characters). Turn left from SAVE for Cancel and Delete. Occupied
+slots require a separate Replace confirmation. Save after lifting your finger;
+live CV and temporary modulation are not recorded. Wait for SAVED before
+powering off. Load a saved sound manually after power-up.
+
+The standard internal-flash build reserves the last 256 KiB of Seed3 QSPI
+(offsets 0x7C0000–0x7FFFFF) for 32 slots, each with two alternating,
+checksummed copies. Flash operations run outside the audio callback but
+can delay touch polling and display updates. Verify save, overwrite and
+power-cycle recall on hardware. The TFT's SD socket is not wired; Rack file
+dialogs are replaced by the slot browser. To refresh the compiled bank from
+the sibling Rack checkout, run `python3 tools/hex_factory.py` before building.
+The generated header is included so ordinary builds need no Rack checkout.
+
 **Bring-up:** J9 uses write-only SPI3 on D2/D6 (SCK/MOSI), D3/D4 (CS/DC),
 mode 0 at nominal 3.125 MHz. Do not enable SDMMC. J8 uses I²C1 on
 D11/D12 (SCL/SDA), 100 kHz, address 0x40, 4.7 kΩ pull-ups.
@@ -103,7 +129,7 @@ error the touch gate drops and detection retries once a second. Duplicate
 or missing frames expire after 60 audio blocks (60 ms). The main loop
 sends at most one changed TFT row between checks, with interrupts enabled;
 50 ms is a minimum frame interval, not a guaranteed refresh rate. Only
-the snapshot and touch copies briefly mask interrupts.
+the snapshot, touch and preset-state transfers briefly mask interrupts.
 
 Check screen orientation, colors and active window, Hex direction and
 sensitivity, output bias and audio gain. Test under simultaneous touch,
@@ -139,12 +165,11 @@ the ADSR is shared; the remaining sound controls are independent for L and R.
 | CV 3–4 | Assignable bipolar sources; initially Shape and Fold on both channels |
 | Gate 2 | Reset both LFO phases; repeated pulses synchronize them |
 | Gate 1 | Hold the note gate; Dev Kit SW1 also auditions at the current pitch |
-| Encoder push / Dev Kit SW2 | Toggle which channel's timbre settings the knobs edit: L or R |
+| Channel selection | HEX-A: tap FUNCTION (L/R/BOTH); Compact: encoder push; Dev Kit: SW2 (L/R) |
 
 L is selected at boot and follows the pots on Voice (the compact default). On other
 pages L starts with a clean sine and a preset ADSR. R starts with a
-contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Press the encoder
-or Dev Kit SW2 to select R; press again to return to L. Selecting a
+contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Selecting a
 channel does not mute, reset, or retrigger either voice. Settings are retained
 in RAM until power-off, independently of the live CV inputs.
 

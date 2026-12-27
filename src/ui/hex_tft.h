@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include "color_panel.h"
+#include "../hex_menu.h"
 #include "util/oled_fonts.h"
 
 namespace mesoshatter {
@@ -74,9 +75,10 @@ class HexTft {
     }
 
     bool Busy() const { return row_ < 240; }
-    void Draw(const PanelState& panel, bool ring) {
+    void Draw(const PanelState& panel, bool ring, const HexMenu* menu = nullptr) {
         active_ ^= 1;
-        DrawColorPanel(frame_[active_], panel, ring);
+        if (!menu || menu->screen == HexMenu::Closed) DrawColorPanel(frame_[active_], panel, ring);
+        if (menu) menu->Draw(frame_[active_]);
         row_ = 0;
     }
 

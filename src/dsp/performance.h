@@ -45,6 +45,7 @@ struct Gesture {
     float x = 0, y = 0;
     VoiceOffsets offsets{};
     unsigned ticks = 0; // 1 ms per block; zero means no contact
+    unsigned channels = 3; // bit 0 = L, bit 1 = R
 };
 
 // Tick once per 32-sample block. axis[] is the touch alone, not the sum

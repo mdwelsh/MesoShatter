@@ -5,7 +5,11 @@
 #include "eurorack_devkit.h"
 #endif
 #ifdef MESOSHATTER_HEX
+// Size-optimize the TFT, menu and storage code, not the voice DSP above.
+#pragma GCC push_options
+#pragma GCC optimize ("Os")
 #include "hex_hardware.h"
+#pragma GCC pop_options
 #else
 #include "dev/oled_sh1106.h"
 #endif
@@ -118,9 +122,11 @@ void AudioCallback(AudioHandle::InputBuffer in,
     hw.UpdateAllControls();
     const bool clock = hw.gate_in2.State();
 #ifdef MESOSHATTER_HEX
-    const bool function = hw.function.Pressed();
-    const bool toggle_channel = hex.controls.Push(function, hw.encoder_push.RisingEdge());
-    const auto page = hw.page;
+    const bool toggle_channel = false;
+    const bool gate = hex.controls.Tick(synth.banks, synth.panel.gesture, hex.touch.Tick(),
+                                       hw.gate_in1.State(), hw.function_down,
+                                       hw.encoder_push.RisingEdge(), hw.turn);
+    const auto page = hex.controls.menu.page;
 #elif defined(MESOSHATTER_COMPACT)
     const bool gate = hw.gate_in1.State();
     const bool toggle_channel = hw.encoder_push.RisingEdge();
@@ -138,10 +144,9 @@ void AudioCallback(AudioHandle::InputBuffer in,
     float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
                         hw.cv[2].Value(), hw.cv[3].Value()};
 #ifdef MESOSHATTER_HEX
-    const bool gate = hex.performance.Track(hex.touch.Tick(), function || hw.gate_in1.State(),
-                                            synth.panel.gesture);
-    hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesoshatter::AxisDac(hex.performance.axis[0]));
-    hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesoshatter::AxisDac(hex.performance.axis[1]));
+    const auto& axes = hex.controls.performance.axis;
+    hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesoshatter::AxisDac(axes[0]));
+    hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesoshatter::AxisDac(axes[1]));
 #endif
     synth.Render(pots, cv, gate, toggle_channel, page, clock && !clock_high,
                  [&](int ch, int i, float y) {
@@ -173,10 +178,10 @@ int main(void)
 
 #ifdef MESOSHATTER_HEX
     hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, mesoshatter::AxisDac(0));
-    hex.Init();
+    hex.Init(hw.seed.qspi);
     hw.seed.StartAudio(AudioCallback);
     while(true)
-        hex.Service(synth.panel);
+        hex.Service(synth.panel, synth.banks);
 #else
     hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, 0);
     ShowBootScreen();

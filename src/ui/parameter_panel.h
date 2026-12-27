@@ -19,7 +19,7 @@ struct PanelState
     unsigned selected_channel = 0;
     float pitch = 0.f; // Keyed pitch of the selected channel, in semitones from C4.
     float envelope = 0.f;
-    bool gate = false;
+    bool gate = false, both = false;
     int8_t scope[2][80] = {};
     unsigned scope_head = 0;
     Gesture gesture;

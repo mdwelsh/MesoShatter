@@ -1,5 +1,6 @@
 #pragma once
 #include "dsp/performance.h"
+#include "hex_menu.h"
 
 namespace mesoshatter {
 // Trill Hex (firmware >= 3), 12-bit centroid mode. Status followed by
@@ -24,9 +25,51 @@ inline uint16_t AxisDac(float v) {
 // from silence, so only FUNCTION + encoder push enables the multipliers.
 struct HexControls {
     bool ring = false;
-    bool Push(bool function, bool push) {
-        if (function && push) ring = !ring;
-        return push && !function;
+    HexMenu menu;
+    Performance performance, stroke;
+    unsigned held = 0;
+    bool chord = false;
+
+    // Called once per millisecond. A short tap must not start the envelope.
+    bool Tick(ChannelSettings& banks, Gesture& view, Contact contact, bool gate,
+              bool function, bool push, int turn) {
+        if (function && push) {
+            ring = !ring;
+            chord = true;
+        }
+        const bool tap = !function && held && held < 350 && !chord;
+        held = function ? std::min(350u, held + 1) : 0;
+        if (!function) chord = false;
+        menu.Tick(turn, push && !function);
+        Gesture xy;
+        bool active = performance.Track(contact, gate || (held == 350 && !chord), xy);
+        if (contact.size > 0.f) {
+            stroke.Track(contact, gate, view);
+            view.channels = banks.Mode() == 2 ? 3u : 1u << banks.Selected();
+        } else if (view.ticks) {
+            // Commit only the last gesture, never CV, envelope or LFO values.
+            const auto delta = view.offsets;
+            if (delta.shape || delta.fold || delta.chaos) {
+                auto patch = banks.State();
+                for (unsigned i = 0; i < 2; ++i) if (view.channels & (1u << i)) {
+                    auto& v = patch.channels[i].values;
+                    v[Shape] = Unit(v[Shape] + delta.shape);
+                    v[Fold] = Unit(v[Fold] + delta.fold);
+                    v[Chaos] = Unit(v[Chaos] + delta.chaos);
+                }
+                banks.Restore(patch, banks.Mode());
+            }
+            view = {};
+            stroke = {};
+        }
+        if (tap && !menu.pending) banks.CycleMode();
+        return active;
+    }
+    void Load(const Sound& sound, ChannelSettings& banks, Gesture& view) {
+        banks.Restore(sound.patch, sound.mode);
+        menu.page = sound.page;
+        view = {};
+        stroke = {};
     }
     float Audio(float voice, float input) const {
         if (!ring) return voice;

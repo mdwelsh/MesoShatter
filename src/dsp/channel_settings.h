@@ -53,6 +53,7 @@ class ChannelSettings {
     void Restore(const Patch& patch, unsigned selected) {
         patch_ = patch;
         selected_ = selected & 1;
+        both_ = selected == 2;
         restored_ = true;
         initialized_ = false;
     }
@@ -74,17 +75,28 @@ class ChannelSettings {
         for (int i = 0; i < 8; ++i) {
             bool reset = change || (toggle && (page != Voice || i >= 4));
             if (page == Mod && i >= 5 && slot != slot_) reset = true;
-            if (reset) acquired_[i] = false;
+            if (reset) {
+                acquired_[i] = false;
+                anchor_[i] = knobs[i];
+                linked_[i] = false;
+            }
             if (page == Mod && i == 4) {
                 acquired_[i] = true; // absolute slot selector, not a stored sound value
                 continue;
             }
-            float& target = Target(i, slot);
+            float& target = Target(selected_, i, slot);
             if (knobs[i] == target || (!reset && knobs[i] != previous_[i] &&
                 (std::abs(knobs[i] - target) <= 0.015f ||
                  (previous_[i] - target) * (knobs[i] - target) <= 0.f)))
                 acquired_[i] = true;
-            if (acquired_[i]) target = knobs[i];
+            if (acquired_[i]) {
+                target = knobs[i];
+                // Mere pickup or ADC jitter must not copy all of L onto R.
+                if (both_ && (page != Voice || i >= 4)) {
+                    if (std::abs(knobs[i] - anchor_[i]) > .004f) linked_[i] = true;
+                    if (linked_[i]) Target(1, i, slot) = knobs[i];
+                }
+            }
             previous_[i] = knobs[i];
         }
         slot_ = slot;
@@ -92,14 +104,16 @@ class ChannelSettings {
     }
 
     unsigned Selected() const { return selected_; }
+    unsigned Mode() const { return both_ ? 2 : selected_; }
+    void CycleMode() { Restore(patch_, (Mode() + 1) % 3); }
     int Slot() const { return slot_; }
     bool Acquired(int i) const { return acquired_[i]; }
     const Patch& State() const { return patch_; }
     float Value(unsigned ch, int i) const { return patch_.channels[ch].values[i]; }
 
   private:
-    float& Target(int i, int slot) {
-        auto& ch = patch_.channels[selected_];
+    float& Target(unsigned channel, int i, int slot) {
+        auto& ch = patch_.channels[channel];
         if (page_ == Voice) return i < 4 ? patch_.adsr[i] : ch.values[i - 4];
         if (page_ == Tone) return ch.values[Interval + i];
         if (i < 4) return ch.values[EnvDepth + i];
@@ -114,7 +128,8 @@ class ChannelSettings {
     Page page_ = Voice;
     int slot_ = 0;
     float previous_[8] = {};
-    bool acquired_[8] = {};
+    float anchor_[8] = {};
+    bool both_ = false, linked_[8] = {}, acquired_[8] = {};
     bool initialized_ = false, restored_ = false;
 };
 } // namespace mesoshatter
