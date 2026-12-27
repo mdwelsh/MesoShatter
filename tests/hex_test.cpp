@@ -1,5 +1,6 @@
 // Host tests: no board, hardware abstraction layer or Rack SDK required.
 #include "trill_hex.h"
+#include "dsp/modulation.h"
 #include "ui/hex_tft.h"
 #include <cassert>
 #include <vector>
@@ -87,22 +88,48 @@ void TestTrill() {
     assert(!sensor.Init(bus));
 }
 
+void TestHexSides() {
+    auto check = [](float x, float y, float shape, float fold, float chaos) {
+        const auto v = HexSides(x, y);
+        assert(std::abs(v.shape - shape) < 1e-5f);
+        assert(std::abs(v.fold - fold) < 1e-5f);
+        assert(std::abs(v.chaos - chaos) < 1e-5f);
+    };
+    check(0, 0, 0, 0, 0);
+    check(.02f, -.02f, 0, 0, 0);
+    for (float s : {-1.f, 1.f}) {
+        check(s, 0, s, 0, 0);
+        check(.5f*s, .75f*s, 0, s, 0);
+        check(-.5f*s, .75f*s, 0, 0, s);
+        check(0, s, 0, .5f*s, .5f*s);
+        check(s, .5f*s, .5f*s, .5f*s, 0);
+        check(s, -.5f*s, .5f*s, 0, -.5f*s);
+        check(.52f*s, 0, .5f*s, 0, 0);
+    }
+    Performance p;
+    Gesture g;
+    for (int i = 0; i < 70; ++i) assert(p.Track({1, 0, .52f}, false, g));
+    assert(g.ticks == 70 && std::abs(g.offsets.shape - .5f) < 1e-5f);
+    check(p.axis[0], p.axis[1], .5f, 0, 0);
+    Patch::Channel ch;
+    ch.values[Shape] = .8f;
+    float v[Controls];
+    Modulate(ch, -.6f, .25f, 0, 0, 0, v, HexSides(p.axis[0], p.axis[1]));
+    assert(std::abs(v[Shape] - .7f) < 1e-5f && v[Fold] == .25f);
+    assert(ch.values[Shape] == .8f);
+    for (int i = 0; i < 70; ++i) assert(p.Track({}, true, g));
+    assert(!g.ticks);
+    check(p.axis[0], p.axis[1], 0, 0, 0);
+}
+
 void TestPerformance() {
     assert(AxisDac(-1) == 0 && AxisDac(0) == 2048 && AxisDac(1) == 4095);
     Performance p;
-    float a, b;
-    for (int i = 0; i < 70; ++i) {
-        a = .25f;
-        b = -.25f;
-        assert(p.Tick({1,-1,.5f}, false, a, b));
-    }
-    assert(std::abs(a-.75f) < 1e-5f && std::abs(b+.75f) < 1e-5f);
+    Gesture g;
+    for (int i = 0; i < 70; ++i) assert(p.Track({1,-1,.5f}, false, g));
     assert(AxisDac(p.axis[0]) == 3071 && AxisDac(p.axis[1]) == 1024);
-    for (int i = 0; i < 70; ++i) {
-        a = b = 0;
-        assert(!p.Tick({}, false, a, b));
-    }
-    assert(a == 0 && b == 0 && p.Tick({}, true, a, b));
+    for (int i = 0; i < 70; ++i) assert(!p.Track({}, false, g));
+    assert(g.x == 0 && g.y == 0 && p.Track({}, true, g));
     HexControls controls;
     assert(controls.Push(false, true) && !controls.ring);
     assert(controls.Audio(.6f, 0) == .6f);
@@ -191,6 +218,15 @@ void TestTft() {
         }
         frame(true);
     }
+    panel.gesture = {.5f, .75f, HexSides(.5f, .75f), 1};
+    frame(true);
+    assert(spi.bytes > 0 && reference.count <= 80);
+    panel.gesture.ticks = 400;
+    frame(true);
+    assert(spi.bytes > 0 && spi.bytes < 115200);
+    panel.gesture = {};
+    frame(true);
+    assert(spi.bytes > 0);
     spi.fail = true;
     screen.Draw(panel, false);
     assert(!screen.Update(spi));
@@ -198,6 +234,7 @@ void TestTft() {
 
 int main() {
     TestTrill();
+    TestHexSides();
     TestPerformance();
     TestTft();
     std::puts("PASS: Hex protocol, stale contact, modulation, DAC, ring, ST7789 and dirty rows");

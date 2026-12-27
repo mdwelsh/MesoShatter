@@ -138,8 +138,8 @@ void AudioCallback(AudioHandle::InputBuffer in,
     float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
                         hw.cv[2].Value(), hw.cv[3].Value()};
 #ifdef MESOSHATTER_HEX
-    const bool gate = hex.performance.Tick(hex.touch.Tick(), function || hw.gate_in1.State(),
-                                           cv[2], cv[3]);
+    const bool gate = hex.performance.Track(hex.touch.Tick(), function || hw.gate_in1.State(),
+                                            synth.panel.gesture);
     hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesoshatter::AxisDac(hex.performance.axis[0]));
     hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesoshatter::AxisDac(hex.performance.axis[1]));
 #endif

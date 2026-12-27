@@ -46,7 +46,7 @@ struct TftCanvas {
     void EndTrace(uint32_t rgb) {
         for (int i = 1; i < count; ++i) {
             const int dx = traceX[i] - traceX[i-1], dy = traceY[i] - traceY[i-1];
-            const int n = std::max(1, std::max(dx, std::abs(dy)));
+            const int n = std::max(1, std::max(std::abs(dx), std::abs(dy)));
             for (int j = 0; j <= n; ++j)
                 Rect(traceX[i-1]+j*dx/n-1, traceY[i-1]+j*dy/n-1, 3, 3, rgb);
         }

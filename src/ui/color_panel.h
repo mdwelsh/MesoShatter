@@ -1,5 +1,6 @@
 #pragma once
 #include "parameter_panel.h"
+#include "hex_visual.h"
 
 namespace mesoshatter {
 // 240 x 240 layout shared by Rack's vector renderer and the RGB565 TFT.
@@ -9,6 +10,11 @@ void DrawColorPanel(Canvas& d, const PanelState& panel, bool ring = false) {
     constexpr uint32_t dark = 0x040f18, ink = 0xecf8ff;
     constexpr uint32_t mint = 0x5ff2cc, orange = 0xff8d63, grid = 0x1a3742;
     d.Rect(0, 0, 240, 240, dark);
+    if (panel.gesture.ticks) {
+        hexview::Draw(d, panel);
+        if (ring) d.Label(12, 10, "RM", 12, orange);
+        return;
+    }
     static const char* const titles[] = {"VOICE", "TONE", "MOD"};
     static const char* const notes[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
     const int note = 48 + int(std::round(panel.pitch));

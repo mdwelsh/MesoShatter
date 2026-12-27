@@ -41,7 +41,7 @@ class Instrument {
             const float pitch = std::max(-48.f, std::min(48.f, cv[i]));
             const float lfo = lfos_[i].Tick(ch.values, clockEdge, clock_.Period());
             float values[Controls];
-            Modulate(ch, cv[2], cv[3], lfo, envelope_.Level(), pitch, values);
+            Modulate(ch, cv[2], cv[3], lfo, envelope_.Level(), pitch, values, panel.gesture.offsets);
             voices_[i].Configure(pitch, values);
             if (i != panel.selected_channel) continue;
             panel.pitch = pitch;

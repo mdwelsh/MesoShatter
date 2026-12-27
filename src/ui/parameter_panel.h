@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include "../dsp/channel_settings.h"
+#include "../dsp/performance.h"
 
 namespace mesoshatter
 {
@@ -22,6 +22,7 @@ struct PanelState
     bool gate = false;
     int8_t scope[2][80] = {};
     unsigned scope_head = 0;
+    Gesture gesture;
 };
 
 template <typename Display>

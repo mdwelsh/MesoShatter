@@ -23,6 +23,11 @@ inline float Unit(float v) { return std::max(0.f, std::min(v, 1.f)); }
 inline int Choice(float v, int count) { return int(Unit(v) * (count - 1) + 0.5f); }
 inline float LfoHz(float v) { return 0.01f * std::exp2(v * 13.287712f); }
 
+// Per-block offsets, never part of the stored patch or pickup targets.
+struct VoiceOffsets {
+    float shape, fold, chaos;
+};
+
 struct Route {
     float source, destination, depth; // 0.5 = zero depth
 };

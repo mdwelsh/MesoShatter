@@ -57,10 +57,25 @@ Turn the encoder to change pages and press to switch L/R. Hold FUNCTION to
 audition. Gate 1, FUNCTION and touch are combined; releasing any one does not
 cut off another.
 
-- Touch near center for the base note. Move right for positive X, up for
-  positive Y. Contact size scales both axes; it isn't calibrated pressure.
-  X/Y add to CV3/CV4 before the per-channel modulation matrix, initially
-  Shape/Fold. Use one finger. Gestures don't overwrite stored settings.
+- Touch near the center for the base note, then slide toward a **side midpoint**
+  to change one parameter on both voices. Opposite sides reverse the change:
+
+  | Parameter | Decrease | Increase |
+  | --- | --- | --- |
+  | Shape | Left | Right |
+  | Fold | Lower left | Upper right |
+  | Chaos | Lower right | Upper left |
+
+  Corners blend the two neighboring sides equally. Distance and contact size
+  scale the change (not calibrated pressure). Use one finger. The inner 4%
+  of the size-scaled radius is neutral. Lift to return to the patch. Offsets
+  sum with the matrix before clipping; CV3/CV4 keep their own routes. For
+  both directions to be audible, start the three Voice knobs near halfway.
+  Rack uses the same mapping, with Shift for a lighter touch.
+- During contact the TFT shows a moving hexagonal grid, stereo scope loops,
+  and signed meters for Shape (mint), Fold (orange) and Chaos (violet).
+  The crosshair tracks the smoothed, size-scaled gesture. Releasing the pad
+  restores the current page even if Gate 1 or FUNCTION is still held.
 - **CV OUT 1/2** send smoothed touch X/Y alone. The U13 output stage is
   unipolar: nominal 0–5 V with **2.5 V at center and after release**.
   Rack uses ±5 V centered at zero for the same normalized gesture.

@@ -24,19 +24,44 @@ struct Contact {
     }
 };
 
+// Point-up Hex, normalized independently in X and Y. Project onto the
+// right, upper-left and lower-left normals. Subtracting the middle projection
+// leaves just the two adjacent sides, with opposite edges giving opposite signs.
+inline VoiceOffsets HexSides(float x, float y) {
+    const float right = x, upperLeft = y - .5f*x, lowerLeft = -y - .5f*x;
+    const float high = std::max(right, std::max(upperLeft, lowerLeft));
+    const float low = std::min(right, std::min(upperLeft, lowerLeft));
+    const float middle = -(high + low); // The three projections sum to zero.
+    // Radius is one everywhere on the rim, including the six vertices.
+    const float radius = std::max(high, -low);
+    constexpr float dead = .04f;
+    if (radius <= dead) return {};
+    const float scale = Unit((radius - dead) / (1.f - dead)) / (high - low);
+    return {(right - middle)*scale, (middle - lowerLeft)*scale, (upperLeft - middle)*scale};
+}
+
+// Display and sound share a snapshot of the same smoothed gesture.
+struct Gesture {
+    float x = 0, y = 0;
+    VoiceOffsets offsets{};
+    unsigned ticks = 0; // 1 ms per block; zero means no contact
+};
+
 // Tick once per 32-sample block. axis[] is the touch alone, not the sum
 // with external CV. Smoothing never changes either stored channel patch.
 struct Performance {
     float axis[2] = {};
 
-    bool Tick(Contact touch, bool gate, float& cv3, float& cv4) {
+    bool Track(Contact touch, bool gate, Gesture& view) {
         for (int i = 0; i < 2; ++i) {
             const float target = (i ? touch.y : touch.x) * touch.size;
             axis[i] += 0.2f * (target - axis[i]);
             if (!touch.size && std::abs(axis[i]) < 2e-6f) axis[i] = 0;
         }
-        cv3 += axis[0];
-        cv4 += axis[1];
+        view.x = axis[0];
+        view.y = axis[1];
+        view.offsets = HexSides(axis[0], axis[1]);
+        view.ticks = touch.size > 0.f ? view.ticks % 4096 + 1 : 0;
         return gate || touch.size > 0.f;
     }
 

@@ -40,9 +40,12 @@ class Modulator {
 };
 
 inline void Modulate(const Patch::Channel& ch, float cv3, float cv4, float lfo,
-                     float envelope, float pitch, float* result) {
+                     float envelope, float pitch, float* result, VoiceOffsets touch = {}) {
     const float inputs[Sources] = {cv3, cv4, lfo, envelope, pitch / 48.f};
     std::copy(ch.values, ch.values + Controls, result);
+    result[Shape] += touch.shape;
+    result[Fold] += touch.fold;
+    result[Chaos] += touch.chaos;
     for (const auto& route : ch.routes) {
         const int dest = destinations[Choice(route.destination, Destinations)];
         const float signal = inputs[Choice(route.source, Sources)];
