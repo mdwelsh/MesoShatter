@@ -40,7 +40,9 @@ struct HexControls {
         const bool tap = !function && held && held < 350 && !chord;
         held = function ? std::min(350u, held + 1) : 0;
         if (!function) chord = false;
-        menu.Tick(turn, push && !function);
+        const bool back = tap && menu.screen != HexMenu::Closed;
+        if (back) menu.Back();
+        else menu.Tick(turn, push && !function);
         Gesture xy;
         bool active = performance.Track(contact, gate || (held == 350 && !chord), xy);
         if (contact.size > 0.f) {
@@ -62,7 +64,7 @@ struct HexControls {
             view = {};
             stroke = {};
         }
-        if (tap && !menu.pending) banks.CycleMode();
+        if (tap && !back && !menu.pending) banks.CycleMode();
         return active;
     }
     void Load(const Sound& sound, ChannelSettings& banks, Gesture& view) {

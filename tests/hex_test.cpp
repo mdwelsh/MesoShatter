@@ -147,6 +147,25 @@ void TestPerformance() {
     assert(!press(false, false) && controls.ring && banks.Mode() == 1);
     assert(!press(true, true) && !controls.ring);
     assert(controls.menu.screen == HexMenu::Closed);
+    auto back = [&] {
+        assert(!press(true, false) && !press(false, false));
+        assert(banks.Mode() == 1 && !controls.ring);
+    };
+    auto& m = controls.menu;
+    press(false, true); press(false, true);
+    m.Tick(1, true);
+    assert(m.screen == HexMenu::Sounds);
+    back(); assert(m.screen == HexMenu::Groups && m.row == 1);
+    back(); assert(m.screen == HexMenu::Root && m.row == 0);
+    m.Tick(1, true);
+    back(); assert(m.screen == HexMenu::Root && m.row == 1);
+    m.occupied = 1;
+    m.Tick(1, true); m.Tick(-1, true); m.Tick(1, true); m.Tick(-1, true);
+    assert(m.screen == HexMenu::Confirm);
+    back(); assert(m.screen == HexMenu::Name && m.edit.text[0] == 'A');
+    back(); assert(m.screen == HexMenu::Save && m.row == 0);
+    back(); assert(m.screen == HexMenu::Root && m.row == 2);
+    back(); assert(m.screen == HexMenu::Closed && m.pending == HexMenu::Idle);
 }
 
 void TestStickyEditing() {

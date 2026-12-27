@@ -30,6 +30,19 @@ struct HexMenu {
         }
     }
     void Show(Screen next, unsigned index = 0) { screen = next; row = index; }
+    void Back() {
+        if (pending != Idle) return;
+        switch (screen) {
+            case Closed: break;
+            case Root: Show(Closed); break;
+            case Groups: Show(Root); break;
+            case Sounds: Show(Groups, group); break;
+            case User: Show(Root, 1); break;
+            case Save: Show(Root, 2); break;
+            case Name: Show(Save, slot); break;
+            case Confirm: Show(Name); break;
+        }
+    }
     void Tick(int turn, bool press) {
         if (pending != Idle) return;
         if (remaining) --remaining;
@@ -57,9 +70,7 @@ struct HexMenu {
             return;
         }
         if (row == Count()-1 && screen != Confirm) {
-            if (screen == Sounds) Show(Groups, group);
-            else if (screen == Root) Show(Closed);
-            else Show(Root, screen == User ? 1 : screen == Save ? 2 : 0);
+            Back();
             return;
         }
         switch (screen) {

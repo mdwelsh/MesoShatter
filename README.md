@@ -98,7 +98,8 @@ Only the hardware uses `src/hex_hardware.h` and the ST7789/Trill transports.
 
 ### HEX-A presets
 
-Turn to highlight and click to select. Lists wrap; turn left from the first
+Turn to highlight and click to select. Tap **FUNCTION** to go back one level
+or close the browser at the top. Lists wrap; turn left from the first
 item for Back or Exit. **Factory** has 18 sounds in six categories. Loading
 a factory sound opens Voice in L. **User** recalls both voices, shared ADSR,
 modulation routes, page and edit mode. Ring input enable stays independent.
