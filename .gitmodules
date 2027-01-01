@@ -1,4 +1,3 @@
-[submodule "libDaisy"]
-	path = libDaisy
-	url = https://github.com/daisyaudio/libDaisy.git
-	branch = master
+[submodule "firmware"]
+	path = firmware
+	url = https://github.com/mdwelsh/MesoSphereDaisy.git

@@ -2,7 +2,7 @@
 
 #include <cmath>
 #include <cstdint>
-#include "channel_settings.h"
+#include "gesture.h"
 
 namespace mesosphere {
 // A single contact, centered bipolar X/Y (+right, +up) and normalized size.
@@ -39,14 +39,6 @@ inline VoiceOffsets HexSides(float x, float y) {
     const float scale = Unit((radius - dead) / (1.f - dead)) / (high - low);
     return {(right - middle)*scale, (middle - lowerLeft)*scale, (upperLeft - middle)*scale};
 }
-
-// Display and sound share a snapshot of the same smoothed gesture.
-struct Gesture {
-    float x = 0, y = 0;
-    VoiceOffsets offsets{};
-    unsigned ticks = 0; // 1 ms per block; zero means no contact
-    unsigned channels = 3; // bit 0 = L, bit 1 = R
-};
 
 // Tick once per 32-sample block. axis[] is the touch alone, not the sum
 // with external CV. Smoothing never changes either stored channel patch.

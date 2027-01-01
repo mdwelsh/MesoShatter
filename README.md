@@ -7,7 +7,7 @@ https://github.com/user-attachments/assets/916066d3-55ee-4650-920b-1290141d3f4a
 
 
 
-Synthesis and effects for the Daisy Seed3 Eurorack Dev Kit, THT-A and HEX-A carriers.
+Custom MesoSphere PCBs and firmware for the **THT-A** and **HEX-A** carriers. For the stock Daisy Seed3 Eurorack Dev Kit, build [MesoSphereDaisy](https://github.com/mdwelsh/MesoSphereDaisy) instead. The pinouts and firmware images are not interchangeable.
 
 ## Building
 
@@ -18,14 +18,17 @@ git submodule update --init --recursive
 make -j4
 ```
 
+If upgrading a pre-split checkout, initialize the new submodule recursively and run
+`make BOARD=hex clean` and `make BOARD=compact clean` once. Old dependency files
+point at the former SDK location. Do not flash an old `build/MesoSphere.bin`.
+
 The build requires the ARM GNU toolchain (`arm-none-eabi-gcc` and C++ tools).
 It uses the compiler on `PATH`, or an installation under `~/opt/arm-gnu-toolchain-*`.
 To use another installation, run `make GCC_PATH=/path/to/toolchain/bin`.
 libDaisy is built automatically when its archive is missing.
 
-Firmware outputs are written to `build/MesoSphere.elf`,
-`build/MesoSphere.hex`, and `build/MesoSphere.bin` for the original Dev Kit.
-For the [compact 22 HP carrier](pcb/MesoSphere-PCB/README.md), use
+The default is now **HEX-A**, not the original Dev Kit. Outputs for that board are
+`build/hex/MesoSphere.{elf,hex,bin}`. For the [compact 22 HP carrier](pcb/MesoSphere-PCB/README.md), use
 `make -j4 BOARD=compact`. The separate build in `build/compact/` uses direct
 GPIO controls instead of initializing the Dev Kit's MIDI, switches and LEDs.
 
@@ -35,12 +38,23 @@ For the [24 HP HEX-A carrier](pcb/MesoSphere-PCB/trill-hex/README.md) use
 `make test-hex` for native protocol, display and performance tests; this uses
 the libDaisy font data but requires neither a connected board nor the Rack SDK.
 
+## Shared firmware
+
+`firmware/` pins [MesoSphereDaisy](https://github.com/mdwelsh/MesoSphereDaisy),
+which owns the DSP, patch state, Seed audio setup and OLED code. Its nested
+`libDaisy` is the SDK used by both targets. The custom board entry point,
+encoder navigation, Hex touch/TFT/storage and PCB designs live here.
+Shared headers under `src/` forward to the pinned implementation so existing
+include paths continue to work. To change the sound, edit and test the common
+code in MesoSphereDaisy, publish that commit, then update the `firmware` pin here
+and run `make test` plus both ARM builds. A desktop consumer updating its own
+hardware-repo pin must also initialize the nested `firmware` submodule.
+
 ## Flashing
 
 For this module, flash over USB DFU using:
 
 ```sh
-make program-dfu               # Original Dev Kit
 make BOARD=compact program-dfu # THT-A, OLED
 make BOARD=hex program-dfu     # HEX-A, color TFT + Trill Hex
 ```
@@ -149,15 +163,13 @@ shared gate. Animate detune can differ. Only HEX-A uses the audio inputs.
 Press it to switch L/R editing. Gate 1 plays both voices. FUNCTION is read
 but has no assigned action, and there is no audition button.
 
-**Original Dev Kit:** SW3 picks the page and SW2 selects the channel. Switch
-positions and SW references below apply only to this board. On all boards,
-the ADSR is shared; the remaining sound controls are independent for L and R.
+The ADSR is shared; the remaining sound controls are independent for L and R.
 
-| Page (Dev Kit SW3) | Pots 1–4 | Pots 5–8 |
+| Page | Pots 1–4 | Pots 5–8 |
 | --- | --- | --- |
-| Voice (center) | Attack, decay, sustain, release | Chaos, shape, fold, animate |
-| Tone (up) | Interval, gravity, sub −1, sub −2 | Symmetry, wet mix, cutoff, resonance |
-| Mod (down) | LPG envelope, key tracking, LFO rate, wave | Slot, source, target, depth |
+| Voice | Attack, decay, sustain, release | Chaos, shape, fold, animate |
+| Tone | Interval, gravity, sub −1, sub −2 | Symmetry, wet mix, cutoff, resonance |
+| Mod | LPG envelope, key tracking, LFO rate, wave | Slot, source, target, depth |
 
 | Control | Function |
 | --- | --- |
@@ -165,8 +177,8 @@ the ADSR is shared; the remaining sound controls are independent for L and R.
 | CV 2 | Right pitch, nominal 1 V/oct; 0 V = C4, limited to C0–C8 |
 | CV 3–4 | Assignable bipolar sources; initially Shape and Fold on both channels |
 | Gate 2 | Reset both LFO phases; repeated pulses synchronize them |
-| Gate 1 | Hold the note gate; Dev Kit SW1 also auditions at the current pitch |
-| Channel selection | HEX-A: tap FUNCTION (L/R/BOTH); Compact: encoder push; Dev Kit: SW2 (L/R) |
+| Gate 1 | Hold the shared note gate |
+| Channel selection | HEX-A: tap FUNCTION (L/R/BOTH); Compact: encoder push (L/R) |
 
 L is selected at boot and follows the pots on Voice (the compact default). On other
 pages L starts with a clean sine and a preset ADSR. R starts with a
@@ -212,22 +224,16 @@ Sustain spans silence to unity. CV modulation adds the normalized bipolar input
 (-1 to +1) to its pot, then clamps the result to 0–1. Pitch scaling assumes the
 Dev Kit's nominal [-5 V to +5 V CV input range](https://github.com/daisyaudio/Seed3-DevKit-Eurorack#specifications);
 board tolerances may require pitch offset/scale calibration for accurate tuning.
-On the Dev Kit, LED1 is green while gated and off otherwise. LED2 is no
-longer driven by the firmware because D11 is used for the OLED clock.
-SW4 and MIDI are unused. The Dev Kit and THT-A initialize both CV outputs to zero.
+THT-A initializes both CV outputs to zero. HEX-A uses them for the touch axes.
 
 To play, select Voice, set attack and decay low, sustain high, release low,
 Chaos and Fold low, and Animate at noon. Patch pitch into CV1 for L and CV2
-for R, and a sequencer's gate into Gate 1. On a Dev Kit you can also hold SW1.
+for R, and a sequencer's gate into Gate 1.
 
 The ported DSP lives in `src/dsp/` and retains MesoTyphoon's MIT license in
 `src/dsp/LICENSE.MesoTyphoon`.
 
-## OLED panel installation (Dev Kit and THT-A only)
-
-![OLED Panel Front](oled-front.jpg)
-
-![OLED Panel Wiring - Back](oled-back.jpg)
+## OLED panel installation (THT-A only)
 
 The OLED panel is optional but makes it much easier to see what's happening live.
 I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OLED
@@ -243,15 +249,6 @@ reads the encoder push and D0 reads FUNCTION. Only the OLED uses the I²C bus.
 R81/R82 are optional if the module already has suitable pull-ups. See the
 [navigation notes](pcb/MesoSphere-PCB/review/2026-12-13/3U-layout/design-notes.md#navigation-controls)
 for bring-up and pin assignments.
-
-**Original Eurorack Dev Kit only** (photos above):
-1. Isolate SW4 (D12) and LED2 (D11) for the OLED I2C lines. Keep SW2 for channel selection.
-2. Solder wires to the Seed3 pins on the back of the Eurorack Dev Kit board:
-  * Pin 38 -> OLED VCC
-  * Pin 40 -> OLED GND
-  * Pin 12 (D11) -> OLED SCL
-  * Pin 13 (D12) -> OLED SDA
-3. You can mount the board physically to the front of the Dev Kit using [adhesive standoffs like these](https://www.amazon.com/dp/B0D4D56G5D).
 
 The OLED display shows a brief MesoSphere boot
 message, followed by a live graphical panel. The firmware checks addresses 0x3C and 0x3D at
@@ -275,8 +272,3 @@ The panel refreshes at a target of 20 frames per second:
 Drawing and page-batched I2C transfers run in the main loop, outside the audio
 callback. Only a small state copy briefly masks interrupts. If a display
 transfer fails, updates stop until reboot while the synthesizer keeps running.
-
-On the Eurorack Dev Kit, D11 is also wired to LED2 and D12 to SW4. These
-physical connections must be isolated for reliable I2C operation; disabling
-them in software does not remove the LED load or the switch connection.
-LED1 indicates the gate state. SW4 is unused by the synthesizer.
