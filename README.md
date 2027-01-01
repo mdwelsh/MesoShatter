@@ -20,7 +20,9 @@ There is no board selector. The output is `build/mesosphere/MesoSphere.bin` (als
 
 ## Shared firmware
 
-`firmware/` pins MesoSphereDaisy for the DSP, patch state and common Seed audio setup. Its nested `libDaisy` supplies the SDK. The board pinout, encoder, touch, TFT, storage and PCB designs live here. To change the shared engine, test and publish a MesoSphereDaisy commit, advance the `firmware` pin here and rerun `make test` and the ARM build. Desktop consumers need to initialize the nested firmware submodule when updating their pin.
+This repository owns the shared instrument (`src/instrument.h`), DSP and patch state (`src/dsp/`), display renderers (`src/ui/`) and Seed runtime (`src/seed_engine.h`, `src/seed_oled.h`). `src/main.cpp` is the custom board entry point. The only submodule here is the pinned `libDaisy/` SDK.
+
+MesoSphereDaisy, MesoSphereVCV, and MesoSpherePlugin each pin **this repository** at `firmware/`; there is no dependency back on those repos. Change common behavior here, run `make test` and an ARM build, then publish the commit before updating and testing the consumer pins. Daisy also initializes `firmware/libDaisy`; desktop builds use just the firmware headers and do not need the SDK. When upgrading from the former SDK layout, run `make clean` once after submodule initialization to discard stale dependency paths.
 
 ## Performance controls
 

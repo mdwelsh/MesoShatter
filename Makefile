@@ -7,12 +7,8 @@ endif
 TARGET = MesoSphere
 CPP_SOURCES = src/main.cpp
 override BUILD_DIR := build/mesosphere
-C_INCLUDES += -Ifirmware/src
-LIBDAISY_DIR ?= ./firmware/libDaisy
-ifeq ($(wildcard firmware/seed.mk),)
-$(error Missing shared firmware: run git submodule update --init --recursive)
-endif
-include firmware/seed.mk
+LIBDAISY_DIR ?= ./libDaisy
+include seed.mk
 $(BUILD_DIR): | build
 build:
 	mkdir -p $@
