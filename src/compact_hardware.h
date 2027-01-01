@@ -2,7 +2,7 @@
 #include "daisy_seed.h"
 #include "navigation.h"
 
-namespace mesoshatter
+namespace mesosphere
 {
 // Do not run the Dev Kit initializer here: it drives the encoder as USART1,
 // claims the OLED pins and configures three otherwise unused LED outputs.
@@ -62,9 +62,9 @@ struct CompactHardware
         if (function.RisingEdge() || function.Pressed()) function_down = true;
         if (function.FallingEdge()) function_down = false;
         turn = encoder.Sample(phase_a.Read(), phase_b.Read());
-#ifndef MESOSHATTER_HEX
+#ifndef MESOSPHERE_HEX
         page = TurnPage(page, turn);
 #endif
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere

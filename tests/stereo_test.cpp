@@ -1,10 +1,10 @@
-// c++ -std=c++14 -O2 -Wall -Wextra -fsanitize=address,undefined -Isrc tests/stereo_test.cpp -o /tmp/mesoshatter-stereo-test
+// c++ -std=c++14 -O2 -Wall -Wextra -fsanitize=address,undefined -Isrc tests/stereo_test.cpp -o /tmp/mesosphere-stereo-test
 #include "instrument.h"
 #include <cassert>
 #include <cstring>
 #include <random>
 
-using namespace mesoshatter;
+using namespace mesosphere;
 
 void CheckBanks() {
     ChannelSettings settings;

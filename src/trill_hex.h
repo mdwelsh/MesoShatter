@@ -2,7 +2,7 @@
 
 #include "hex_controls.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // Trill datasheet v1.3 §7. All transactions, retries and waits run in the
 // foreground. Bus supplies 7-bit address I/O and millisecond delays.
 template <class Bus>
@@ -53,4 +53,4 @@ class TrillHex {
         return false;
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere

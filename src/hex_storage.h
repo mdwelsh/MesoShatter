@@ -4,7 +4,7 @@
 #include <cstring>
 #include <type_traits>
 
-namespace mesoshatter {
+namespace mesosphere {
 // Two pages per generation: program the checksum last, and never erase
 // the most recent verified copy. Names use up to 12 characters plus NUL.
 struct SoundName { char text[16] = {}; };
@@ -85,4 +85,4 @@ struct HexStorage {
             && std::memcmp(&r, flash.Data(addr), sizeof(r)) == 0;
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere

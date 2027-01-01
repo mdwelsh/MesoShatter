@@ -6,7 +6,7 @@
 
 int main()
 {
-    using namespace mesoshatter;
+    using namespace mesosphere;
     DetentDecoder decoder;
     auto count = [&](std::initializer_list<unsigned> samples) {
         int steps = 0;

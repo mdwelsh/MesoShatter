@@ -2,7 +2,7 @@
 
 #include "channel_settings.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // Topology-preserving two-pole state-variable filter at 32 kHz. Interpolate
 // the prewarped cutoff between control ticks; only the envelope runs at audio rate.
 class LowPassGate {
@@ -52,4 +52,4 @@ class LowPassGate {
     int remaining_ = 0;
     bool active_ = false;
 };
-} // namespace mesoshatter
+} // namespace mesosphere

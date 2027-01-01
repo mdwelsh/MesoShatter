@@ -1,7 +1,7 @@
 #pragma once
 #include "parameter_panel.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 namespace hexview {
 constexpr uint32_t mint = 0x50ffcb, coral = 0xff8761, violet = 0xc39aff;
 constexpr uint32_t colors[] = {mint, coral, violet};
@@ -87,4 +87,4 @@ void Draw(Canvas& d, const PanelState& p) {
     }
 }
 } // namespace hexview
-} // namespace mesoshatter
+} // namespace mesosphere

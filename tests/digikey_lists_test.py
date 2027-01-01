@@ -20,7 +20,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'pcb/MesoShatter-PCB/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'pcb/MesoSphere-PCB/scripts'))
 import digikey_auth as auth
 from digikey_auth import DEFAULT_REDIRECT, authorize, callback_code
 import digikey_lists as dk

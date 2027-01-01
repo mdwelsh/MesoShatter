@@ -1,10 +1,10 @@
 // Ported from MesoTyphoon. See LICENSE.MesoTyphoon for the MIT license.
-#ifndef MESOSHATTER_DSP_ADSR_ENVELOPE_H_
-#define MESOSHATTER_DSP_ADSR_ENVELOPE_H_
+#ifndef MESOSPHERE_DSP_ADSR_ENVELOPE_H_
+#define MESOSPHERE_DSP_ADSR_ENVELOPE_H_
 
 #include <algorithm>
 
-namespace mesoshatter {
+namespace mesosphere {
 
 class AdsrEnvelope {
  public:
@@ -80,6 +80,6 @@ class AdsrEnvelope {
   float release_step_;
 };
 
-}  // namespace mesoshatter
+}  // namespace mesosphere
 
-#endif  // MESOSHATTER_DSP_ADSR_ENVELOPE_H_
+#endif  // MESOSPHERE_DSP_ADSR_ENVELOPE_H_

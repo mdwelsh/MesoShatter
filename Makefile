@@ -1,5 +1,5 @@
 # Project Name
-TARGET = MesoShatter
+TARGET = MesoSphere
 
 # Prefer the toolchain on PATH, then an ARM GNU installation under ~/opt.
 # Override with make GCC_PATH=/path/to/toolchain/bin when needed.
@@ -37,11 +37,11 @@ BOOT_BIN=$(SYSTEM_FILES_DIR)/dsy_bootloader_v6_4-extdfu-2000ms.bin
 
 # Never reuse objects across different board pinouts.
 ifneq ($(filter compact hex,$(BOARD)),)
-C_DEFS += -DMESOSHATTER_COMPACT
+C_DEFS += -DMESOSPHERE_COMPACT
 override BUILD_DIR := build/$(BOARD)
 endif
 ifeq ($(BOARD),hex)
-C_DEFS += -DMESOSHATTER_HEX
+C_DEFS += -DMESOSPHERE_HEX
 endif
 
 include $(SYSTEM_FILES_DIR)/Makefile
@@ -68,7 +68,7 @@ test-hex:
 	./build/tests/hex
 
 # Read-only product checks. These never upload a list or modify the board BOM.
-DIGIKEY = uv run --script pcb/MesoShatter-PCB/scripts/digikey.py
+DIGIKEY = uv run --script pcb/MesoSphere-PCB/scripts/digikey.py
 .PHONY: digikey-check digikey-alternates
 digikey-check:
 	$(DIGIKEY) bom

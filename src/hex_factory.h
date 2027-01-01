@@ -3,7 +3,7 @@
 #include "dsp/channel_settings.h"
 #include <cstdint>
 
-namespace mesoshatter {
+namespace mesosphere {
 namespace factory {
 constexpr const char* groups[] = {"Bass", "FX", "Leads", "Plucks", "Rhythmic", "Texture"};
 constexpr const char* names[] = {"Iron Lung", "Rubber Boot", "Subduction", "Ghost Radio", "Ion Storm", "Warp Core", "Glass Current", "Torch Song", "Twin Kites", "Copper Key", "Dry Bamboo", "Rain Needle", "Rotor Wash", "Switchyard", "Trip Wire", "Polar Bloom", "Slow Orbit", "Tidal Glass"};
@@ -41,4 +41,4 @@ inline void Load(unsigned index, Patch& patch) {
     }
 }
 } // namespace factory
-} // namespace mesoshatter
+} // namespace mesosphere

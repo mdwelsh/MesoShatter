@@ -5,7 +5,7 @@
 #include "trill_hex.h"
 #include "ui/hex_tft.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 class TftBus {
   public:
     bool Init() {
@@ -190,4 +190,4 @@ class HexHardware {
     bool display_ = false, sensor_ = false, i2cReady_ = false;
     uint32_t lastRead_ = 0, lastDraw_ = 0;
 };
-} // namespace mesoshatter
+} // namespace mesosphere

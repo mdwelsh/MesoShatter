@@ -5,7 +5,7 @@
 #include "dsp/pendulum_voice.h"
 #include "ui/parameter_panel.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // One 1 ms control tick, shared by the Seed callback and Rack adapter. Pitch
 // inputs are semitones from C4; the other CVs are normalized bipolar values.
 class Instrument {
@@ -86,4 +86,4 @@ class Instrument {
     AdsrEnvelope envelope_;
     Clock clock_;
 };
-} // namespace mesoshatter
+} // namespace mesosphere

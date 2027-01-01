@@ -5,7 +5,7 @@
 #include "../hex_menu.h"
 #include "util/oled_fonts.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // Pixels are in SPI wire order so a row can be sent without conversion.
 struct TftCanvas {
     static constexpr int width = 240;
@@ -113,4 +113,4 @@ class HexTft {
     int row_ = 240, active_ = 0;
     bool first_ = true;
 };
-} // namespace mesoshatter
+} // namespace mesosphere

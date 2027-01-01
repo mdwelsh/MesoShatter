@@ -4,7 +4,7 @@
 #include <cstdint>
 #include "channel_settings.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // A single contact, centered bipolar X/Y (+right, +up) and normalized size.
 // Pack into one lock-free mailbox word. A released or lost contact is zero.
 struct Contact {
@@ -71,4 +71,4 @@ struct Performance {
         return std::max(-1.f, std::min(1.f, voice * carrier));
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere

@@ -2,7 +2,7 @@
 
 #include "channel_settings.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // One control tick per millisecond. Two valid rising edges lock one LFO
 // cycle to each clock period. An isolated pulse just resets phase.
 class Clock {
@@ -54,4 +54,4 @@ inline void Modulate(const Patch::Channel& ch, float cv3, float cv4, float lfo,
     // Sum first so opposite routes cancel regardless of slot order.
     for (int dest : destinations) result[dest] = Unit(result[dest]);
 }
-} // namespace mesoshatter
+} // namespace mesosphere

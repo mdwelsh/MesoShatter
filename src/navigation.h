@@ -2,7 +2,7 @@
 #include <cstdint>
 #include "dsp/channel_settings.h"
 
-namespace mesoshatter
+namespace mesosphere
 {
 // PEC11R-4220F-S0024: four Gray-code edges per detent. A closes first CW.
 class DetentDecoder
@@ -38,4 +38,4 @@ inline Page TurnPage(Page page, int step)
 {
     return static_cast<Page>((static_cast<int>(page) + step + 3) % 3);
 }
-} // namespace mesoshatter
+} // namespace mesosphere

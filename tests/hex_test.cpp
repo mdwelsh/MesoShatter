@@ -6,7 +6,7 @@
 #include <cassert>
 #include <vector>
 
-using namespace mesoshatter;
+using namespace mesosphere;
 
 struct I2c {
     uint8_t report[33] = {};

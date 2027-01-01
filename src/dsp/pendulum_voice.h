@@ -1,12 +1,12 @@
 // Ported from MesoTyphoon. See LICENSE.MesoTyphoon for the MIT license.
-#ifndef MESOSHATTER_DSP_PENDULUM_VOICE_H_
-#define MESOSHATTER_DSP_PENDULUM_VOICE_H_
+#ifndef MESOSPHERE_DSP_PENDULUM_VOICE_H_
+#define MESOSPHERE_DSP_PENDULUM_VOICE_H_
 
 #include <cmath>
 #include <algorithm>
 #include "low_pass_gate.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 
 class PendulumVoice {
  public:
@@ -203,6 +203,6 @@ class PendulumVoice {
   float force = 0.f;
 };
 
-}  // namespace mesoshatter
+}  // namespace mesosphere
 
-#endif  // MESOSHATTER_DSP_PENDULUM_VOICE_H_
+#endif  // MESOSPHERE_DSP_PENDULUM_VOICE_H_

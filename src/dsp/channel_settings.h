@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace mesoshatter {
+namespace mesosphere {
 
 enum Page { Voice, Tone, Mod };
 // First four entries retain the original Rack patch ordering. All stored values
@@ -132,4 +132,4 @@ class ChannelSettings {
     bool both_ = false, linked_[8] = {}, acquired_[8] = {};
     bool initialized_ = false, restored_ = false;
 };
-} // namespace mesoshatter
+} // namespace mesosphere

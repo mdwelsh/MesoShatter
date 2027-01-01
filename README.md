@@ -1,4 +1,4 @@
-# MesoShatter
+# MesoSphere
 
 
 
@@ -23,13 +23,13 @@ It uses the compiler on `PATH`, or an installation under `~/opt/arm-gnu-toolchai
 To use another installation, run `make GCC_PATH=/path/to/toolchain/bin`.
 libDaisy is built automatically when its archive is missing.
 
-Firmware outputs are written to `build/MesoShatter.elf`,
-`build/MesoShatter.hex`, and `build/MesoShatter.bin` for the original Dev Kit.
-For the [compact 22 HP carrier](pcb/MesoShatter-PCB/README.md), use
+Firmware outputs are written to `build/MesoSphere.elf`,
+`build/MesoSphere.hex`, and `build/MesoSphere.bin` for the original Dev Kit.
+For the [compact 22 HP carrier](pcb/MesoSphere-PCB/README.md), use
 `make -j4 BOARD=compact`. The separate build in `build/compact/` uses direct
 GPIO controls instead of initializing the Dev Kit's MIDI, switches and LEDs.
 
-For the [24 HP HEX-A carrier](pcb/MesoShatter-PCB/trill-hex/README.md) use
+For the [24 HP HEX-A carrier](pcb/MesoSphere-PCB/trill-hex/README.md) use
 `make -j4 BOARD=hex`. This builds the ST7789 + Trill Hex firmware in
 `build/hex/`. Do **not** flash this image on the OLED carriers. Run
 `make test-hex` for native protocol, display and performance tests; this uses
@@ -89,7 +89,7 @@ combined; releasing any one does not cut off another.
   the corresponding voices. Rack detects cables and enables each side
   automatically. The scope is pre-multiplier in both versions.
 
-![HEX-A color firmware pages](pcb/MesoShatter-PCB/trill-hex/firmware-pages.png)
+![HEX-A color firmware pages](pcb/MesoSphere-PCB/trill-hex/firmware-pages.png)
 
 Voice, Tone and Mod, rendered on the host with the firmware's RGB565 renderer.
 Rack and Seed share the layout in `src/ui/color_panel.h`, performance math
@@ -134,7 +134,7 @@ the snapshot, touch and preset-state transfers briefly mask interrupts.
 
 Check screen orientation, colors and active window, Hex direction and
 sensitivity, output bias and audio gain. Test under simultaneous touch,
-display and audio load. See the [prototype review](pcb/MesoShatter-PCB/trill-hex/prototype-review.md)
+display and audio load. See the [prototype review](pcb/MesoSphere-PCB/trill-hex/prototype-review.md)
 for clearance, rail and signal checks before connecting hardware.
 
 ## Control pages
@@ -233,15 +233,15 @@ The OLED panel is optional but makes it much easier to see what's happening live
 I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OLED
 using the SH1106 driver should work.
 
-**MesoShatter 3U PCB draft:** Use J8 instead of flying wires. With the display
+**MesoSphere 3U PCB draft:** Use J8 instead of flying wires. With the display
 facing you and pins at the top, the order is GND, VCC (3.3 V), SCK (SCL), SDA.
-LED2 and SW4 are omitted on this board. Check the [mechanical notes and fit template](pcb/MesoShatter-PCB/review/2026-12-13/3U-layout/design-notes.md#oled-module-j8)
+LED2 and SW4 are omitted on this board. Check the [mechanical notes and fit template](pcb/MesoSphere-PCB/review/2026-12-13/3U-layout/design-notes.md#oled-module-j8)
 before assembly; similar displays can have the supply pins reversed.
 
 The compact carrier has no MIDI or key expander. D13/D14 read rotation, D7
 reads the encoder push and D0 reads FUNCTION. Only the OLED uses the I²C bus.
 R81/R82 are optional if the module already has suitable pull-ups. See the
-[navigation notes](pcb/MesoShatter-PCB/review/2026-12-13/3U-layout/design-notes.md#navigation-controls)
+[navigation notes](pcb/MesoSphere-PCB/review/2026-12-13/3U-layout/design-notes.md#navigation-controls)
 for bring-up and pin assignments.
 
 **Original Eurorack Dev Kit only** (photos above):
@@ -253,7 +253,7 @@ for bring-up and pin assignments.
   * Pin 13 (D12) -> OLED SDA
 3. You can mount the board physically to the front of the Dev Kit using [adhesive standoffs like these](https://www.amazon.com/dp/B0D4D56G5D).
 
-The OLED display shows a brief MesoShatter boot
+The OLED display shows a brief MesoSphere boot
 message, followed by a live graphical panel. The firmware checks addresses 0x3C and 0x3D at
 400 kHz and skips the screen if neither responds.
 

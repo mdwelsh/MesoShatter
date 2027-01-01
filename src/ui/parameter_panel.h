@@ -5,7 +5,7 @@
 #include <cstdio>
 #include "../dsp/performance.h"
 
-namespace mesoshatter
+namespace mesosphere
 {
 // Written only by audio; copied under a short IRQ lock before drawing.
 struct PanelState
@@ -138,4 +138,4 @@ void DrawScope(Display& display, const PanelState& state)
     display.DrawLine(87 + attack + decay, sustain, 126 - release, sustain, true);
     display.DrawLine(126 - release, sustain, 126, 30, true);
 }
-} // namespace mesoshatter
+} // namespace mesosphere

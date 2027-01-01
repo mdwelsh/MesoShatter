@@ -2,7 +2,7 @@
 #include "dsp/performance.h"
 #include "hex_menu.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // Trill Hex (firmware >= 3), 12-bit centroid mode. Status followed by
 // 4 big-endian locations and 4 sizes for Y, then the same for X.
 // Ranges: Bela's Trill library, trillRescaleFactors[HEX].
@@ -93,4 +93,4 @@ struct TouchLatch {
         return last;
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere

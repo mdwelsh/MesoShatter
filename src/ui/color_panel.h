@@ -2,7 +2,7 @@
 #include "parameter_panel.h"
 #include "hex_visual.h"
 
-namespace mesoshatter {
+namespace mesosphere {
 // 240 x 240 layout shared by Rack's vector renderer and the RGB565 TFT.
 // Integer formatting also works with newlib-nano without printf-float.
 template <class Canvas>
@@ -81,4 +81,4 @@ void DrawColorPanel(Canvas& d, const PanelState& panel, bool ring = false) {
         }
     }
 }
-} // namespace mesoshatter
+} // namespace mesosphere

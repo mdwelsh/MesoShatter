@@ -4,7 +4,13 @@ import json
 import sys
 
 root = Path(__file__).resolve().parents[1]
-bank = Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'MesoShatterVCV/presets/MesoShatter'
+if len(sys.argv) > 1:
+    bank = Path(sys.argv[1])
+else:
+    rack = root.parent / 'MesoSphereVCV'
+    # The Rack model slug is a patch-format identifier, not the product name.
+    model, = json.loads((rack/'plugin.json').read_text())['modules']
+    bank = rack / 'presets' / model['slug']
 files = sorted(bank.glob('*/*.vcvm'))
 groups = sorted({p.parent.name for p in files})
 assert len(groups) == 6 and all(len(list((bank/g).glob('*.vcvm'))) == 3 for g in groups)
@@ -12,7 +18,7 @@ values = []
 rows = []
 for path in files:
     preset = json.loads(path.read_text())
-    assert preset['model'] == 'MesoShatter' and preset['data']['selected'] == 0
+    assert preset['model'] == bank.name and preset['data']['selected'] == 0
     data = preset['data']['patchV2']
     assert len(data) == 60 and all(0 <= v <= 1 for v in data)
     for v in data:
@@ -26,7 +32,7 @@ names = lambda items: ', '.join(json.dumps(x) for x in items)
 #include "dsp/channel_settings.h"
 #include <cstdint>
 
-namespace mesoshatter {
+namespace mesosphere {
 namespace factory {
 constexpr const char* groups[] = {''' + names(groups) + '''};
 constexpr const char* names[] = {''' + names(p.stem for p in files) + '''};
@@ -47,5 +53,5 @@ inline void Load(unsigned index, Patch& patch) {
     }
 }
 } // namespace factory
-} // namespace mesoshatter
+} // namespace mesosphere
 ''')

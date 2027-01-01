@@ -1,10 +1,10 @@
 #include "instrument.h"
-#ifdef MESOSHATTER_COMPACT
+#ifdef MESOSPHERE_COMPACT
 #include "compact_hardware.h"
 #else
 #include "eurorack_devkit.h"
 #endif
-#ifdef MESOSHATTER_HEX
+#ifdef MESOSPHERE_HEX
 // Size-optimize the TFT, menu and storage code, not the voice DSP above.
 #pragma GCC push_options
 #pragma GCC optimize ("Os")
@@ -19,15 +19,15 @@ using namespace daisy;
 
 namespace
 {
-#ifdef MESOSHATTER_COMPACT
-mesoshatter::CompactHardware hw;
+#ifdef MESOSPHERE_COMPACT
+mesosphere::CompactHardware hw;
 #else
 eurorack_devkit::Hardware hw;
 #endif
-mesoshatter::Instrument synth;
+mesosphere::Instrument synth;
 bool clock_high = false;
-#ifdef MESOSHATTER_HEX
-mesoshatter::HexHardware hex;
+#ifdef MESOSPHERE_HEX
+mesosphere::HexHardware hex;
 #else
 bool display_available = false;
 I2CHandle panel_bus;
@@ -105,7 +105,7 @@ void ShowBootScreen()
     display.Fill(false);
     display.DrawRect(0, 0, 127, 63, true);
     display.SetCursor(10, 10);
-    display.WriteString("MesoShatter", Font_7x10, true);
+    display.WriteString("MesoSphere", Font_7x10, true);
     display.SetCursor(10, 28);
     display.WriteString("DUAL CHAOS", Font_7x10, true);
     display.SetCursor(10, 46);
@@ -121,13 +121,13 @@ void AudioCallback(AudioHandle::InputBuffer in,
 {
     hw.UpdateAllControls();
     const bool clock = hw.gate_in2.State();
-#ifdef MESOSHATTER_HEX
+#ifdef MESOSPHERE_HEX
     const bool toggle_channel = false;
     const bool gate = hex.controls.Tick(synth.banks, synth.panel.gesture, hex.touch.Tick(),
                                        hw.gate_in1.State(), hw.function_down,
                                        hw.encoder_push.RisingEdge(), hw.turn);
     const auto page = hex.controls.menu.page;
-#elif defined(MESOSHATTER_COMPACT)
+#elif defined(MESOSPHERE_COMPACT)
     const bool gate = hw.gate_in1.State();
     const bool toggle_channel = hw.encoder_push.RisingEdge();
     const auto page = hw.page;
@@ -135,29 +135,29 @@ void AudioCallback(AudioHandle::InputBuffer in,
     const bool gate = hw.gate_in1.State() || hw.sw1.Pressed();
     const bool toggle_channel = hw.sw2.RisingEdge();
     const int pos = hw.sw3.Read();
-    const auto page = pos == Switch3::POS_CENTER ? mesoshatter::Voice
-                    : pos == Switch3::POS_UP ? mesoshatter::Tone : mesoshatter::Mod;
+    const auto page = pos == Switch3::POS_CENTER ? mesosphere::Voice
+                    : pos == Switch3::POS_UP ? mesosphere::Tone : mesosphere::Mod;
 #endif
     float pots[8];
     for(int i = 0; i < 8; ++i)
-        pots[i] = mesoshatter::Unit(hw.pot[i].Value());
+        pots[i] = mesosphere::Unit(hw.pot[i].Value());
     float cv[] = {60.f * hw.cv[0].Value(), 60.f * hw.cv[1].Value(),
                         hw.cv[2].Value(), hw.cv[3].Value()};
-#ifdef MESOSHATTER_HEX
+#ifdef MESOSPHERE_HEX
     const auto& axes = hex.controls.performance.axis;
-    hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesoshatter::AxisDac(axes[0]));
-    hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesoshatter::AxisDac(axes[1]));
+    hw.seed.dac.WriteValue(DacHandle::Channel::ONE, mesosphere::AxisDac(axes[0]));
+    hw.seed.dac.WriteValue(DacHandle::Channel::TWO, mesosphere::AxisDac(axes[1]));
 #endif
     synth.Render(pots, cv, gate, toggle_channel, page, clock && !clock_high,
                  [&](int ch, int i, float y) {
-#ifdef MESOSHATTER_HEX
+#ifdef MESOSPHERE_HEX
                      y = hex.controls.Audio(y, in[ch][i]);
 #endif
                      out[ch][i] = y;
                  });
     clock_high = clock;
 
-#ifndef MESOSHATTER_COMPACT
+#ifndef MESOSPHERE_COMPACT
     hw.led1.Set(0.f, gate ? 1.f : 0.f, 0.f);
     hw.led1.Update();
 #endif
@@ -169,15 +169,15 @@ int main(void)
     hw.Init();
     // Keep the original oscillator, envelope timing and decimator at 32 kHz.
     hw.seed.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_32KHZ);
-    hw.seed.SetAudioBlockSize(mesoshatter::Instrument::frames);
+    hw.seed.SetAudioBlockSize(mesosphere::Instrument::frames);
     const float control_rate = hw.seed.AudioCallbackRate();
     for(auto& pot : hw.pot)
         pot.SetSampleRate(control_rate);
     for(auto& cv : hw.cv)
         cv.SetSampleRate(control_rate);
 
-#ifdef MESOSHATTER_HEX
-    hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, mesoshatter::AxisDac(0));
+#ifdef MESOSPHERE_HEX
+    hw.seed.dac.WriteValue(DacHandle::Channel::BOTH, mesosphere::AxisDac(0));
     hex.Init(hw.seed.qspi);
     hw.seed.StartAudio(AudioCallback);
     while(true)
@@ -193,13 +193,13 @@ int main(void)
         if(display_available && now - last_frame >= 50)
         {
             last_frame = now;
-            mesoshatter::PanelState snapshot;
+            mesosphere::PanelState snapshot;
             {
                 // Only the small snapshot copy masks IRQs, never drawing/I2C.
                 ScopedIrqBlocker lock;
                 snapshot = synth.panel;
             }
-            mesoshatter::DrawPanel(display, Font_6x8, snapshot);
+            mesosphere::DrawPanel(display, Font_6x8, snapshot);
             display.Update();
         }
         System::Delay(1);

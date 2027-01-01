@@ -2,7 +2,7 @@
   "mcpServers": {
     "digikey": {
       "command": "uv",
-      "args": ["run", "--script", "pcb/MesoShatter-PCB/scripts/digikey.py", "serve"]
+      "args": ["run", "--script", "pcb/MesoSphere-PCB/scripts/digikey.py", "serve"]
     }
   }
 }

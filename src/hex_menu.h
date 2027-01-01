@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace mesoshatter {
+namespace mesosphere {
 // Owned by the control tick. The foreground takes a snapshot for the screen
 // and services one pending flash request at a time with interrupts enabled.
 struct HexMenu {
@@ -163,4 +163,4 @@ struct HexMenu {
         d.Label(120,225,"TURN / CLICK",18,orange);
     }
 };
-} // namespace mesoshatter
+} // namespace mesosphere
