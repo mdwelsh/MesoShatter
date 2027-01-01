@@ -1,4 +1,4 @@
-"""Studio view of the populated HEX-A. Run with Blender in background mode.
+"""Studio view of the populated MesoSphere. Run with Blender in background mode.
 
 Blender -b --factory-startup -P scripts/render_hex.py -- 2000 24
 Requires rsvg-convert. Uses panel-cuts.csv, not the decorative preview SVG.
@@ -15,7 +15,7 @@ from math import sin, cos, pi
 import bpy
 from mathutils import Vector, Matrix
 
-OUT = Path(__file__).resolve().parents[1] / 'trill-hex'
+OUT = Path(__file__).resolve().parents[1]
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 width, samples = (int(a) for a in args[:2]) if args else (2000, 24)
 angle = 'angle' in args
@@ -87,7 +87,6 @@ def face_art():
     for x1,x2 in [(54.96,116.62),(5.6,48.98)]:
         y = 54.45 if x1>50 else 48.62
         a.append(line([(x1,y),(x2,y)],'#667d8a',.16))
-    a.append(text(85.79,119.88,'HEX  /  A',2.36,mint,.55))
     for x in [55.13,95.8]:
         a.append(line([(x,119),(x+20.65,119)],gray))
     # Index the six vertices on the aluminum, not on the touch electrodes.

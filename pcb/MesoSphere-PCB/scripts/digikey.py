@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["fastmcp==2.14.7", "requests==2.34.2", "python-dotenv==1.2.4"]
 # ///
-"""Repo-local DigiKey catalog MCP server, CLI and read-only THT-A BOM check."""
+"""Repo-local DigiKey catalog MCP server, CLI and read-only MesoSphere BOM check."""
 import argparse
 import asyncio
 import csv
@@ -24,14 +24,8 @@ import requests
 
 PCB = Path(__file__).resolve().parents[1]
 ROOT = PCB.parents[1]
-BUILD = ROOT / 'build' / 'digikey'
-BOM = PCB / 'through-hole' / 'bom-digikey.csv'
-# A separate, explicitly requested purchasing scenario. Never edit the design BOM.
-ALTERNATES = {
-    'MFR-25FBF52-100K': 'MFR-25FTE52-100K',  # same 1% axial parts in cut tape
-    'MFR-25FBF52-1K': 'MFR-25FTE52-1K',
-    'TL072CP': 'TL072IP',  # TI industrial-temperature PDIP-8, not SOIC
-}
+BUILD = ROOT / 'build' / 'digikey' / 'mesosphere'
+BOM = PCB / 'bom-digikey.csv'
 REV = 'b2e26b95a06c288c4ed7842ae77b97413e535058'
 SHA256 = 'ce713fec156ad0e676dff4374fc92619d0d81e582b0681084c1172529b10dbc9'
 URL = f'https://raw.githubusercontent.com/bengineer19/digikey_mcp/{REV}/digikey_mcp_server.py'
@@ -160,11 +154,10 @@ def write_csv(path, fields, rows):
         writer.writerows(rows)
 
 
-async def check_bom(call, alternates=False):
+async def check_bom(call):
     with BOM.open(encoding='utf-8-sig', newline='') as f:
         rows = list(csv.DictReader(f))
-    suffix = '-alternates' if alternates else ''
-    upload = BUILD / f'bom-upload{suffix}.csv'
+    upload = BUILD / 'bom-upload.csv'
     # Don't leave an old upload file looking current if a recheck fails.
     upload.unlink(missing_ok=True)
     stamp = datetime.now(timezone.utc).isoformat(timespec='seconds')
@@ -172,9 +165,6 @@ async def check_bom(call, alternates=False):
     available = 0
     for row in rows:
         mpn, qty = row['Manufacturer Part Number'], int(row['Quantity'])
-        if alternates and mpn in ALTERNATES:
-            print(f'Checking alternate: {mpn} → {ALTERNATES[mpn]}')
-            mpn = row['Manufacturer Part Number'] = ALTERNATES[mpn]
         data = await call('keyword_search', {'keywords': mpn, 'limit': 10})
         row.update(choose(data, mpn, qty))
         row['Checked UTC'] = stamp
@@ -184,7 +174,7 @@ async def check_bom(call, alternates=False):
         else:
             print(f"{mpn}: {row['Status']} (need {qty}, stock {row.get('Stock', '—')})")
         await asyncio.sleep(.25)
-    out = BUILD / f'bom-check{suffix}.csv'
+    out = BUILD / 'bom-check.csv'
     fields = ['Manufacturer Part Number', 'Quantity', 'Customer Reference', 'Status', 'DigiKey Part Number',
               'Manufacturer', 'Package', 'MOQ', 'Stock', 'Unit USD', 'Extended USD', 'Lifecycle', 'URL', 'Checked UTC']
     write_csv(out, fields, rows)
@@ -205,7 +195,7 @@ async def run(mcp, args):
             return json.loads(response.content[0].text)
 
         if args.command == 'bom':
-            await check_bom(call, args.alternates)
+            await check_bom(call)
         elif args.command == 'tools':
             for tool in await client.list_tools():
                 print(tool.name)
@@ -219,8 +209,7 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('serve', help='start stdio MCP for a local client')
     commands.add_parser('tools', help='list the registered tools')
-    bom = commands.add_parser('bom', help='check the DigiKey upload CSV at US catalog prices')
-    bom.add_argument('--alternates', action='store_true', help='use cut-tape 100k/1k and TL072IP for a separate report')
+    commands.add_parser('bom', help='check the DigiKey upload CSV at US catalog prices')
     tool = commands.add_parser('call', help='run one MCP tool with a JSON object')
     tool.add_argument('tool')
     tool.add_argument('arguments', nargs='?', default='{}')

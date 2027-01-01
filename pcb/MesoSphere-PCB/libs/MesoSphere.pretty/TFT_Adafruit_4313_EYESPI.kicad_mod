@@ -28,5 +28,5 @@
   (pad "9" thru_hole circle (at -7.62 -15.24) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask"))
   (pad "10" thru_hole circle (at -10.16 -15.24) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask"))
   (pad "11" thru_hole circle (at -12.70 -15.24) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask"))
-  (model "${KIPRJMOD}/../libs/3dmodels/Adafruit-4313-envelope.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+  (model "${KIPRJMOD}/libs/3dmodels/Adafruit-4313-envelope.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

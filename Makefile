@@ -1,19 +1,12 @@
-# Default build: the custom HEX-A board. Never infer the board when flashing.
-ifneq ($(filter program%,$(MAKECMDGOALS)),)
-ifeq ($(origin BOARD),undefined)
-$(error Select BOARD=hex or BOARD=compact before programming; for the stock Dev Kit use MesoSphereDaisy)
-endif
-endif
-BOARD ?= hex
-ifeq ($(BOARD),hex)
-C_DEFS += -DMESOSPHERE_HEX
-else ifneq ($(BOARD),compact)
-$(error Unknown BOARD=$(BOARD): choose hex or compact)
+# Only the 24 HP MesoSphere custom board is supported. Reject old board flags
+# rather than silently flashing a different pinout.
+ifneq ($(origin BOARD),undefined)
+$(error This repo builds only MesoSphere; omit BOARD. For the stock Dev Kit use MesoSphereDaisy)
 endif
 
 TARGET = MesoSphere
 CPP_SOURCES = src/main.cpp
-override BUILD_DIR := build/$(BOARD)
+override BUILD_DIR := build/mesosphere
 C_INCLUDES += -Ifirmware/src
 LIBDAISY_DIR ?= ./firmware/libDaisy
 ifeq ($(wildcard firmware/seed.mk),)
@@ -38,8 +31,6 @@ test-hex:
 	./build/tests/hex
 
 DIGIKEY = uv run --script pcb/MesoSphere-PCB/scripts/digikey.py
-.PHONY: digikey-check digikey-alternates
+.PHONY: digikey-check
 digikey-check:
 	$(DIGIKEY) bom
-digikey-alternates:
-	$(DIGIKEY) bom --alternates

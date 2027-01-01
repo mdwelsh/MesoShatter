@@ -1,6 +1,6 @@
-"""Check the saved HEX-A carrier and draw the 24 HP faceplate. KiCad 10 Python.
+"""Check the saved MesoSphere carrier and draw the 24 HP faceplate. KiCad 10 Python.
 
-Does not place or route the board. The KiCad project in trill-hex/ is the source.
+Does not place or route the board. The KiCad project in the parent directory is the source.
 Panel coordinates are mm from upper left as seen by the player, +Y down.
 """
 import csv
@@ -9,10 +9,46 @@ from pathlib import Path
 import subprocess
 
 import pcbnew as p
-from through_hole import (ROOT, BOARD, OUT as ORIGINAL, mm, bounds, overlap,
-                          front_bodies, POWER, SEED)
 
-OUT = ROOT / 'trill-hex'
+OUT = Path(__file__).resolve().parents[1]
+BOARD = 'MesoSphere.kicad_pcb'
+def mm(v):
+    return (p.ToMM(v.x),p.ToMM(v.y))
+
+
+def bounds(item):
+    r = item.GetBoundingBox(False,False) if isinstance(item,p.FOOTPRINT) else item.GetBoundingBox()
+    return tuple(p.ToMM(i) for i in (r.GetX(),r.GetY(),r.GetRight(),r.GetBottom()))
+
+
+def overlap(a,b,gap=0):
+    return a[0]<b[2]+gap and a[2]>b[0]-gap and a[1]<b[3]+gap and a[3]>b[1]-gap
+
+
+def front_bodies(fps):
+    # Keep solder pads out from under flush housings. The elevated display
+    # has a separate screw/head clearance check and is installed last.
+    for ref,f in fps.items():
+        if f.GetLayer()!=p.F_Cu or ref=='J8':
+            continue
+        x,y = mm(f.GetPosition())
+        if ref.startswith('VR'):
+            x,y = x+2.5,y-7.5
+            w,h = 6.4,5.1
+        elif ref.startswith('J_'):
+            w,h = 4.75,5.45
+        elif ref=='SW1':
+            w,h = 3.3,3.3
+        else:
+            assert ref=='ENC1'
+            w,h = 6.5,6.9
+        yield (x-w,y-h,x+w,y+h)
+
+
+SEED = (79.88,70,100.12,128)
+POWER = (48.5,38.6,59.5,58.3)
+
+
 W, H = 121.58, 128.5
 LEFT, TOP = 30, 20
 BW, BH = 118, 108
@@ -50,20 +86,6 @@ def check(board, fps):
         connected = {i.m_Uuid.AsString() for i in conn.GetConnectedItems(pads[0])}
         assert len(pads) > 1 and all(a.m_Uuid.AsString() in connected for a in pads[1:]), n
     print(len(nets), 'continuous nets;', len(nets['GND']), 'GND pads')
-    # Check all original board pins outside the explicit interface changes.
-    old = p.LoadBoard(str(ORIGINAL / BOARD))
-    for f in old.GetFootprints():
-        ref = f.GetReference()
-        if ref in ('J8', 'R81', 'R82'):
-            continue
-        other = fps[ref]
-        if ref not in ('SW1', 'ENC1') and (f.GetLayer() == p.F_Cu or ref in ('A1', 'P1')):
-            assert mm(f.GetPosition()) == mm(other.GetPosition()), ref
-        for a in f.Pads():
-            pin = a.GetNumber()
-            if not pin or (ref == 'A1' and pin in ('3','4','5','7','12','13')):
-                continue
-            assert a.GetNetname() == other.FindPadByNumber(pin).GetNetname(), (ref, pin)
     for name, pins in {
         'TFT_SCK': ['A1.3','J9.4'], 'TFT_MOSI': ['A1.7','J9.6'],
         'TFT_CS': ['A1.4','J9.7'], 'TFT_DC': ['A1.5','J9.9'],
@@ -76,7 +98,7 @@ def check(board, fps):
             assert not fps[ref].IsDNP()
     assert fps['J9'].GetOrientationDegrees() == 0
     assert fps['J8'].GetOrientationDegrees() == -90 and position(fps['J8']) == (11.91,113.25)
-    # Recheck the THT-A placement rules, plus right-angle socket and 15 mm
+    # Check component clearance, plus right-angle socket and 15 mm
     # straight plug approach, and 3.07 mm rear radius at the four TFT screws.
     controls = {r:f for r,f in fps.items() if r not in ('J8','J9')}
     bodies = list(front_bodies(controls)) + [(31.23,98,41.39,123)]
@@ -176,7 +198,7 @@ def draw(fps, holes, windows, fit):
     add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{pw}mm" height="{ph}mm" viewBox="0 0 {pw} {ph}">')
     add('<g font-family="Helvetica,Arial,sans-serif" font-weight="bold" stroke-width=".16">')
     if fit:
-        label(9,10,'MesoSphere   /   HEX-A     •     24 HP     /     FRONT FIT CHECK',4.1,ink,'start')
+        label(9,10,'MesoSphere   /   Rev A     •     24 HP     /     FRONT FIT CHECK',4.1,ink,'start')
         add('<g transform="translate(9 16)">')
     rect(W/2,H/2,W,H,'white' if fit else '#202834',ink if fit else 'none')
     if fit:
@@ -245,7 +267,7 @@ def draw(fps, holes, windows, fit):
     add('</g>')
     if fit:
         add('</g>')
-        for i,s in enumerate(['HEX-A   /   1:1','Print at 100%, no scaling.','Panel 121.58 × 128.5 × 3 mm.','Solid: front machining.','Dashed: projection only.','','TFT  /  Adafruit 4313','JP1 at top; VIN at right.','Check glass and mounting holes.','Do not drill TFT holes in panel.','','TRILL  /  HEX REV C','Adhesive on panel surface.','Relief is for chip, plug and bend.','J8 socket opens upward.','','JACKS','Ø6.2 through; Ø12 × 1 deep','counterbore on FRONT only.','','Draft — check physical parts.']):
+        for i,s in enumerate(['Rev A   /   1:1','Print at 100%, no scaling.','Panel 121.58 × 128.5 × 3 mm.','Solid: front machining.','Dashed: projection only.','','TFT  /  Adafruit 4313','JP1 at top; VIN at right.','Check glass and mounting holes.','Do not drill TFT holes in panel.','','TRILL  /  HEX REV C','Adhesive on panel surface.','Relief is for chip, plug and bend.','J8 socket opens upward.','','JACKS','Ø6.2 through; Ø12 × 1 deep','counterbore on FRONT only.','','Draft — check physical parts.']):
             label(138,23+i*5,s,2.9 if i in (0,6,11,16) else 2.48,accent if i in (0,6,11,16) else ink,'start')
         add(f'<path d="M138 139v4m0 -2h50m0 -2v4" stroke="{ink}" stroke-width=".35"/>')
         label(163,138,'50 mm',2.6)

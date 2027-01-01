@@ -294,7 +294,7 @@
 
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../libs/3dmodels/TT-P0915N-envelope.wrl"
+	(model "${KIPRJMOD}/libs/3dmodels/TT-P0915N-envelope.wrl"
 		(offset
 			(xyz 7.5 -2.5 0)
 		)

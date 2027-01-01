@@ -76,28 +76,7 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [
-        [
-          "courtyards_overlap|55975000|113883473|1c688b6e-c1e8-472f-a05f-6e1e5ce12446|4d936c48-8b85-44b4-bd0b-a2f73d28387e",
-          "Acceptable placement under seed due to mounting height"
-        ],
-        [
-          "courtyards_overlap|58475000|114118739|0bbd109f-e2ee-42bb-b3ac-904e6542736f|4d936c48-8b85-44b4-bd0b-a2f73d28387e",
-          "Acceptable placement under seed due to mounting height"
-        ],
-        [
-          "courtyards_overlap|61225000|114377531|4d936c48-8b85-44b4-bd0b-a2f73d28387e|4e463f43-1dbf-4df4-9962-c2e36e40915a",
-          "Acceptable placement under seed due to mounting height"
-        ],
-        [
-          "courtyards_overlap|62275000|114476343|4d936c48-8b85-44b4-bd0b-a2f73d28387e|7525f630-0e19-4cdb-9b03-4f339752f939",
-          "Acceptable placement under seed due to mounting height"
-        ],
-        [
-          "courtyards_overlap|64775000|111600000|32f2aa0a-4af7-45f3-bb34-6a322a4ed355|4d936c48-8b85-44b4-bd0b-a2f73d28387e",
-          "Acceptable placement under seed due to mounting height"
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "filename": "board_design_settings.json",
         "version": 2
@@ -143,9 +122,9 @@
         "padstack": "warning",
         "pth_inside_courtyard": "ignore",
         "shorting_items": "error",
-        "silk_edge_clearance": "ignore",
-        "silk_over_copper": "ignore",
-        "silk_overlap": "ignore",
+        "silk_edge_clearance": "warning",
+        "silk_over_copper": "warning",
+        "silk_overlap": "warning",
         "skew_out_of_range": "error",
         "solder_mask_bridge": "error",
         "starved_thermal": "error",
@@ -156,7 +135,7 @@
         "too_many_vias": "error",
         "track_angle": "error",
         "track_dangling": "warning",
-        "track_not_centered_on_via": "ignore",
+        "track_not_centered_on_via": "warning",
         "track_on_post_machined_layer": "error",
         "track_segment_length": "error",
         "track_width": "error",
@@ -169,22 +148,22 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.1016,
+        "min_clearance": 0.2,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.025,
+        "min_copper_edge_clearance": 0.45,
         "min_groove_width": 0.0,
-        "min_hole_clearance": 0.1016,
+        "min_hole_clearance": 0.2,
         "min_hole_to_hole": 0.2,
         "min_microvia_diameter": 0.2,
         "min_microvia_drill": 0.1,
         "min_resolved_spokes": 2,
-        "min_silk_clearance": 0.0,
+        "min_silk_clearance": 0.1,
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
-        "min_through_hole_diameter": 0.3,
-        "min_track_width": 0.0,
-        "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.3,
+        "min_through_hole_diameter": 0.35,
+        "min_track_width": 0.2,
+        "min_via_annular_width": 0.15,
+        "min_via_diameter": 0.7,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -546,7 +525,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.1524,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -557,15 +536,15 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.22,
         "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "via_diameter": 0.7,
+        "via_drill": 0.35,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.1524,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
@@ -575,9 +554,9 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2032,
+        "track_width": 0.22,
         "tuning_profile": "",
-        "via_diameter": 0.7056,
+        "via_diameter": 0.7,
         "via_drill": 0.35,
         "wire_width": 6
       }

@@ -1,69 +1,28 @@
 # MesoSphere
 
+MesoSphere is a **24 HP stereo Eurorack synthesizer** with eight pots, a Trill Hex touch surface and a 240 × 240 color TFT. This repository contains one custom PCB and its firmware. For the stock Seed3 Eurorack Dev Kit use [MesoSphereDaisy](https://github.com/mdwelsh/MesoSphereDaisy); the pinouts and images are not interchangeable.
 
+[KiCad project, BOM, assembly notes and fabrication files](pcb/MesoSphere-PCB/README.md) · [Prototype verification and bench checklist](pcb/MesoSphere-PCB/prototype-review.md)
 
-https://github.com/user-attachments/assets/916066d3-55ee-4650-920b-1290141d3f4a
+![MesoSphere front panel](pcb/MesoSphere-PCB/faceplate-front.png)
 
-
-
-
-Custom MesoSphere PCBs and firmware for the **THT-A** and **HEX-A** carriers. For the stock Daisy Seed3 Eurorack Dev Kit, build [MesoSphereDaisy](https://github.com/mdwelsh/MesoSphereDaisy) instead. The pinouts and firmware images are not interchangeable.
-
-## Building
-
-Initialize the dependencies, then build:
+## Build and flash
 
 ```sh
 git submodule update --init --recursive
 make -j4
+make test
+# Only with the custom MesoSphere board connected in USB DFU mode:
+make program-dfu
 ```
 
-If upgrading a pre-split checkout, initialize the new submodule recursively and run
-`make BOARD=hex clean` and `make BOARD=compact clean` once. Old dependency files
-point at the former SDK location. Do not flash an old `build/MesoSphere.bin`.
-
-The build requires the ARM GNU toolchain (`arm-none-eabi-gcc` and C++ tools).
-It uses the compiler on `PATH`, or an installation under `~/opt/arm-gnu-toolchain-*`.
-To use another installation, run `make GCC_PATH=/path/to/toolchain/bin`.
-libDaisy is built automatically when its archive is missing.
-
-The default is now **HEX-A**, not the original Dev Kit. Outputs for that board are
-`build/hex/MesoSphere.{elf,hex,bin}`. For the [compact 22 HP carrier](pcb/MesoSphere-PCB/README.md), use
-`make -j4 BOARD=compact`. The separate build in `build/compact/` uses direct
-GPIO controls instead of initializing the Dev Kit's MIDI, switches and LEDs.
-
-For the [24 HP HEX-A carrier](pcb/MesoSphere-PCB/trill-hex/README.md) use
-`make -j4 BOARD=hex`. This builds the ST7789 + Trill Hex firmware in
-`build/hex/`. Do **not** flash this image on the OLED carriers. Run
-`make test-hex` for native protocol, display and performance tests; this uses
-the libDaisy font data but requires neither a connected board nor the Rack SDK.
+There is no board selector. The output is `build/mesosphere/MesoSphere.bin` (also `.hex` and `.elf`). Do not use binaries left in older build directories. Install ARM GNU tools on `PATH`, under `~/opt/arm-gnu-toolchain-*/bin`, or pass `GCC_PATH=/path/to/bin`. libDaisy builds automatically. USB flashing requires `dfu-util`; native tests do not require a connected board.
 
 ## Shared firmware
 
-`firmware/` pins [MesoSphereDaisy](https://github.com/mdwelsh/MesoSphereDaisy),
-which owns the DSP, patch state, Seed audio setup and OLED code. Its nested
-`libDaisy` is the SDK used by both targets. The custom board entry point,
-encoder navigation, Hex touch/TFT/storage and PCB designs live here.
-Shared headers under `src/` forward to the pinned implementation so existing
-include paths continue to work. To change the sound, edit and test the common
-code in MesoSphereDaisy, publish that commit, then update the `firmware` pin here
-and run `make test` plus both ARM builds. A desktop consumer updating its own
-hardware-repo pin must also initialize the nested `firmware` submodule.
+`firmware/` pins MesoSphereDaisy for the DSP, patch state and common Seed audio setup. Its nested `libDaisy` supplies the SDK. The board pinout, encoder, touch, TFT, storage and PCB designs live here. To change the shared engine, test and publish a MesoSphereDaisy commit, advance the `firmware` pin here and rerun `make test` and the ARM build. Desktop consumers need to initialize the nested firmware submodule when updating their pin.
 
-## Flashing
-
-For this module, flash over USB DFU using:
-
-```sh
-make BOARD=compact program-dfu # THT-A, OLED
-make BOARD=hex program-dfu     # HEX-A, color TFT + Trill Hex
-```
-
-Use this command for future flashing, rather than ST-Link or `st-flash`.
-Put the module into DFU mode before running it. The command requires
-`dfu-util`.
-
-## HEX-A performance controls
+## Performance controls
 
 **Prototype firmware; not yet tested on a physical board.** Leave the Hex
 untouched during startup and sensor reconnection so it can take a baseline.
@@ -103,14 +62,14 @@ combined; releasing any one does not cut off another.
   the corresponding voices. Rack detects cables and enables each side
   automatically. The scope is pre-multiplier in both versions.
 
-![HEX-A color firmware pages](pcb/MesoSphere-PCB/trill-hex/firmware-pages.png)
+![MesoSphere color firmware pages](pcb/MesoSphere-PCB/firmware-pages.png)
 
 Voice, Tone and Mod, rendered on the host with the firmware's RGB565 renderer.
 Rack and Seed share the layout in `src/ui/color_panel.h`, performance math
 in `src/dsp/performance.h`, and the instrument in `src/instrument.h`.
 Only the hardware uses `src/hex_hardware.h` and the ST7789/Trill transports.
 
-### HEX-A presets
+### Presets
 
 Turn to highlight and click to select. Tap **FUNCTION** to go back one level
 or close the browser at the top. Lists wrap; turn left from the first
@@ -148,7 +107,7 @@ the snapshot, touch and preset-state transfers briefly mask interrupts.
 
 Check screen orientation, colors and active window, Hex direction and
 sensitivity, output bias and audio gain. Test under simultaneous touch,
-display and audio load. See the [prototype review](pcb/MesoSphere-PCB/trill-hex/prototype-review.md)
+display and audio load. See the [prototype review](pcb/MesoSphere-PCB/prototype-review.md)
 for clearance, rail and signal checks before connecting hardware.
 
 ## Control pages
@@ -157,11 +116,7 @@ The firmware runs two independent instances of MesoTyphoon's Chaotic Pendulum
 oscillator, one on each audio output, with separate timbre settings. Their
 2x oversampling/decimators, DC blockers, and one shared ADSR run at the original
 32 kHz. Both outputs play simultaneously with independent pitch CVs and a
-shared gate. Animate detune can differ. Only HEX-A uses the audio inputs.
-
-**THT-A compact carrier:** turn the encoder to cycle through Voice, Tone and Mod.
-Press it to switch L/R editing. Gate 1 plays both voices. FUNCTION is read
-but has no assigned action, and there is no audition button.
+shared gate. Animate detune can differ.
 
 The ADSR is shared; the remaining sound controls are independent for L and R.
 
@@ -178,15 +133,15 @@ The ADSR is shared; the remaining sound controls are independent for L and R.
 | CV 3–4 | Assignable bipolar sources; initially Shape and Fold on both channels |
 | Gate 2 | Reset both LFO phases; repeated pulses synchronize them |
 | Gate 1 | Hold the shared note gate |
-| Channel selection | HEX-A: tap FUNCTION (L/R/BOTH); Compact: encoder push (L/R) |
+| Channel selection | Tap FUNCTION (L/R/BOTH) |
 
-L is selected at boot and follows the pots on Voice (the compact default). On other
+L is selected at boot and follows the pots on Voice. On other
 pages L starts with a clean sine and a preset ADSR. R starts with a
 contrasting preset: Chaos 80%, Shape 70%, Fold 25%, Animate centered. Selecting a
 channel does not mute, reset, or retrigger either voice. Settings are retained
 in RAM until power-off, independently of the live CV inputs.
 
-A star (OLED) or paired ticks (TFT) mean pickup is pending. Move the upper tick (pot) through the lower
+Paired ticks on the TFT mean pickup is pending. Move the upper tick (pot) through the lower
 tick (stored value) to edit after changing pages, channels or slots. Meter fills
 include modulation. Slot selection is absolute and does not need pickup.
 
@@ -224,7 +179,7 @@ Sustain spans silence to unity. CV modulation adds the normalized bipolar input
 (-1 to +1) to its pot, then clamps the result to 0–1. Pitch scaling assumes the
 Dev Kit's nominal [-5 V to +5 V CV input range](https://github.com/daisyaudio/Seed3-DevKit-Eurorack#specifications);
 board tolerances may require pitch offset/scale calibration for accurate tuning.
-THT-A initializes both CV outputs to zero. HEX-A uses them for the touch axes.
+The two CV outputs carry the touch axes.
 
 To play, select Voice, set attack and decay low, sustain high, release low,
 Chaos and Fold low, and Animate at noon. Patch pitch into CV1 for L and CV2
@@ -232,43 +187,3 @@ for R, and a sequencer's gate into Gate 1.
 
 The ported DSP lives in `src/dsp/` and retains MesoTyphoon's MIT license in
 `src/dsp/LICENSE.MesoTyphoon`.
-
-## OLED panel installation (THT-A only)
-
-The OLED panel is optional but makes it much easier to see what's happening live.
-I used [these 1.3" OLED panels](https://www.amazon.com/dp/B0H8RG78ND) but any OLED
-using the SH1106 driver should work.
-
-**MesoSphere 3U PCB draft:** Use J8 instead of flying wires. With the display
-facing you and pins at the top, the order is GND, VCC (3.3 V), SCK (SCL), SDA.
-LED2 and SW4 are omitted on this board. Check the [mechanical notes and fit template](pcb/MesoSphere-PCB/review/2026-12-13/3U-layout/design-notes.md#oled-module-j8)
-before assembly; similar displays can have the supply pins reversed.
-
-The compact carrier has no MIDI or key expander. D13/D14 read rotation, D7
-reads the encoder push and D0 reads FUNCTION. Only the OLED uses the I²C bus.
-R81/R82 are optional if the module already has suitable pull-ups. See the
-[navigation notes](pcb/MesoSphere-PCB/review/2026-12-13/3U-layout/design-notes.md#navigation-controls)
-for bring-up and pin assignments.
-
-The OLED display shows a brief MesoSphere boot
-message, followed by a live graphical panel. The firmware checks addresses 0x3C and 0x3D at
-400 kHz and skips the screen if neither responds.
-
-The panel refreshes at a target of 20 frames per second:
-
-- Header: L/R selectors with the edited channel filled, nearest note and signed
-  cents offset, a filled square while gated,
-  and a live envelope level meter. Pitch is the selected channel's keyed pitch;
-  channel selection switches the readout, waveform and timbre controls. Animate detunes
-  only the pendulum, so it does not change this readout.
-- Middle: Tone shows ratio, gravity, cutoff and resonance. Mod shows LFO and
-  routing details. Voice shows a rolling 20 ms trace of the selected channel's actual audio output,
-  alongside the shared ADSR
-  silhouette. The silhouette summarizes the settings, with compressed stage
-  widths to keep short times visible; it is not a time-scaled envelope plot.
-- Bottom: eight meters in pot order, with labels specific to the active page.
-  Animate, symmetry and routing depth fill left or right from the center mark.
-
-Drawing and page-batched I2C transfers run in the main loop, outside the audio
-callback. Only a small state copy briefly masks interrupts. If a display
-transfer fails, updates stop until reboot while the synthesizer keeps running.

@@ -1,4 +1,4 @@
-"""Export and cross-check THT-A (default) or HEX-A (--hex) with KiCad CLI 10, gerbonara 1.5, shapely 2.2.
+"""Export and cross-check MesoSphere Rev A with KiCad CLI 10, gerbonara 1.5, shapely 2.2.
 
 Run with normal Python, not KiCad's. Refuse to package stale/failed checks.
 This tests KiCad's specific X2, all-positive copper plots, not arbitrary Gerbers.
@@ -47,29 +47,28 @@ def position(obj):
     return round((obj.x1+obj.x2)/2,3),round((obj.y1+obj.y2)/2,3)
 
 
-def inspect(fab,xml,hex_a):
-    left = 30 if hex_a else 40
-    mount_x, mount_y, hole_d = ((38.99,72.01),(-26.26,-56.74),2.7) if hex_a else ((48.8,79.2),(-34,-62.5),3.2)
+def inspect(fab,xml):
+    left = 30
+    mount_x, mount_y, hole_d = (38.99,72.01),(-26.26,-56.74),2.7
     plots = {file.suffix:gn.GerberFile.open(file) for file in fab.glob('*.g*') if file.suffix!='.gbrjob'}
     assert set(plots)=={'.gtl','.g1','.g2','.gbl','.gto','.gbo','.gts','.gbs','.gm1'}
     profile = sh.polygonize([sh.LineString([(o.x1,o.y1),(o.x2,o.y2)]) for o in plots['.gm1'].objects])
     assert len(plots['.gm1'].objects)==4 and sh.equals(profile,sh.box(left,-128,148,-20))
     plated = gn.ExcellonFile.open(fab/'MesoSphere-PTH.drl').objects
     unplated = gn.ExcellonFile.open(fab/'MesoSphere-NPTH.drl').objects
-    assert len(plated)==(442 if hex_a else 401) and len(unplated)==4
+    assert len(plated)==442 and len(unplated)==4
     assert {position(o) for o in unplated}=={(x,y) for x in mount_x for y in mount_y}
     assert all(o.aperture.diameter==hole_d for o in unplated)
     slots = collections.Counter((o.aperture.diameter,round(abs(o.y1-o.y2)+o.aperture.diameter,2))
                                 for o in plated if hasattr(o,'x1'))
-    assert slots=={(1.2 if hex_a else 1.1,1.8):16,(1.9,2.7):2}
-    if hex_a:
-        # P0915N tabs flank each fixed shaft axis by 4.75 mm.
-        tabs = {position(o) for o in plated if hasattr(o,'x1') and o.aperture.diameter==1.2}
-        assert tabs=={(x+dx,y) for x in (90,106,122,138) for y in (-36,-54) for dx in (-4.75,4.75)}
+    assert slots=={(1.2,1.8):16,(1.9,2.7):2}
+    # P0915N tabs flank each fixed shaft axis by 4.75 mm.
+    tabs = {position(o) for o in plated if hasattr(o,'x1') and o.aperture.diameter==1.2}
+    assert tabs=={(x+dx,y) for x in (90,106,122,138) for y in (-36,-54) for dx in (-4.75,4.75)}
     holes = {position(o):geometry(next(iter(o.to_primitives(unit=gn.MM)))) for o in plated+unplated}
     assert len(holes)==len(plated)+len(unplated)
     vias = {position(o) for o in plated if o.aperture.diameter==.35}
-    assert len(vias)==(85 if hex_a else 55)
+    assert len(vias)==85
     for side in ('.gts','.gbs'):
         assert {position(o) for o in plots[side].objects}==holes.keys()-vias
     for side in ('.gto','.gbo'):
@@ -94,7 +93,7 @@ def inspect(fab,xml,hex_a):
         else:
             assert xy in vias and net
         nets[xy] = net if net and net!='N/C' else str(xy)
-    assert pins==set(schematic) and len(pins)==(339 if hex_a else 328)
+    assert pins==set(schematic) and len(pins)==339
     parent = {xy:xy for xy in flashes}
     def root(xy):
         while parent[xy]!=xy:
@@ -128,11 +127,10 @@ def inspect(fab,xml,hex_a):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--hex',action='store_true',help='use the 24 HP HEX-A project instead of THT-A')
-    hex_a = parser.parse_args().hex
-    revision = 'HEX-A' if hex_a else 'THT-A'
-    name = 'MesoSphere-' + revision
-    root = BASE / ('trill-hex' if hex_a else 'through-hole')
+    parser.parse_args()
+    revision = 'A'
+    name = 'MesoSphere'
+    root = BASE
 
     def run(*args):
         subprocess.run([K,*args],cwd=root,check=True)
@@ -154,7 +152,7 @@ def main():
         assert spec['LayerNumber']==4 and spec['BoardThickness']==1.6 and spec['ProjectId']['Revision']==revision
         files = sorted(fab.glob('*.drl'))+[fab/a['Path'] for a in job['FilesAttributes']]
         assert len(files)==len(set(files))==11
-        inspect(fab,tmp/'nets.xml',hex_a)
+        inspect(fab,tmp/'nets.xml')
         run('pcb','export','ipcd356','-o',tmp/(name+'.d356'),PCB)
         archive = tmp/(name+'-Gerbers.zip')
         with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
